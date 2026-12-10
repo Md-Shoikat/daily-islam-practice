@@ -1,11 +1,13 @@
 import 'package:daily_islam_practice/models/wazifa.dart';
+import 'package:daily_islam_practice/services/prayer_repository.dart';
 import 'package:daily_islam_practice/services/wazifa_repository.dart';
 import 'package:daily_islam_practice/utils/dates.dart';
 import 'package:hive_ce/hive_ce.dart';
 
-/// Fresh in-memory repository for each test.
+/// Fresh in-memory repositories (wazifas + prayers) for each test.
 Future<WazifaRepository> setUpRepo() async {
   await Hive.close();
+  await PrayerRepository.initInMemory();
   return WazifaRepository.initInMemory();
 }
 

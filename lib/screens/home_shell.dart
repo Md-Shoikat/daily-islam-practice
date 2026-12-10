@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'calendar/calendar_screen.dart';
 import 'coming_soon_screen.dart';
+import 'namaz/namaz_screen.dart';
 import 'wazifa/wazifa_list_screen.dart';
 
 /// Root screen with the four bottom-navigation tabs.
@@ -19,7 +20,7 @@ class _HomeShellState extends State<HomeShell> {
   static const _tabs = <Widget>[
     WazifaListScreen(),
     CalendarScreen(),
-    ComingSoonScreen(title: 'নামাজ', icon: Icons.mosque),
+    NamazScreen(),
     ComingSoonScreen(title: 'দোয়া', icon: Icons.menu_book),
   ];
 

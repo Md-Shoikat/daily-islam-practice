@@ -1,0 +1,407 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/namaz_content.dart';
+import '../../theme/app_palette.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/bangla.dart';
+import '../../widgets/common.dart';
+import '../../widgets/recitation_view.dart';
+
+/// ধাপে ধাপে নামাজ (design 06/07): one page per step, prev/next.
+class NamazStepsScreen extends StatefulWidget {
+  const NamazStepsScreen({super.key, required this.waqt, this.initialStep = 0});
+
+  final Waqt waqt;
+  final int initialStep;
+
+  @override
+  State<NamazStepsScreen> createState() => _NamazStepsScreenState();
+}
+
+class _NamazStepsScreenState extends State<NamazStepsScreen> {
+  late final PageController _pages =
+      PageController(initialPage: widget.initialStep);
+  late int _index = widget.initialStep;
+  final _chipKeys = List.generate(namazSteps.length, (_) => GlobalKey());
+
+  int get _total => namazSteps.length;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int i) {
+    if (i < 0 || i >= _total) return;
+    _pages.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _onPageChanged(int i) {
+    setState(() => _index = i);
+    final ctx = _chipKeys[i].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final info = waqtInfo(widget.waqt);
+    final step = namazSteps[_index];
+    final isLast = _index == _total - 1;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
+                  AppTheme.screenPadTop, AppTheme.screenPadH, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BackHeader(
+                    title: 'ধাপে ধাপে নামাজ',
+                    subtitle:
+                        '${info.name} · ফরজ ${bn(info.fardRakats)} রাকাত',
+                  ),
+                  const SizedBox(height: 10),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: DraftNotice(),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Text(
+                        'ধাপ ${bn(_index + 1)} / ${bn(_total)}',
+                        key: const Key('step-progress'),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: p.heading,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        step.rakatLabel,
+                        style: TextStyle(fontSize: 13, color: p.textMuted),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: (_index + 1) / _total,
+                      minHeight: 6,
+                      color: p.green700,
+                      backgroundColor: p.trackLight,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 44,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppTheme.screenPadH),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _total; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      _StepChip(
+                        key: _chipKeys[i],
+                        step: namazSteps[i],
+                        state: i < _index
+                            ? _ChipState.done
+                            : i == _index
+                                ? _ChipState.current
+                                : _ChipState.next,
+                        onTap: () => _goTo(i),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                itemCount: _total,
+                onPageChanged: _onPageChanged,
+                itemBuilder: (context, i) => ListView(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.screenPadH, vertical: 4),
+                  children: [
+                    StepCard(step: namazSteps[i]),
+                    if (i < _total - 1) ...[
+                      const SizedBox(height: 10),
+                      _NextPreview(
+                        step: namazSteps[i + 1],
+                        onTap: () => _goTo(i + 1),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppTheme.screenPadH, 10, AppTheme.screenPadH, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 52,
+                      child: OutlinedButton(
+                        key: const Key('prev-step'),
+                        onPressed: _index == 0 ? null : () => _goTo(_index - 1),
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text('আগের ধাপ',
+                            style: TextStyle(fontSize: 16)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 52,
+                      child: FilledButton(
+                        key: const Key('next-step'),
+                        onPressed: isLast
+                            ? () => Navigator.of(context).maybePop()
+                            : () => _goTo(_index + 1),
+                        style: FilledButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Text(isLast ? 'সম্পন্ন' : 'পরের ধাপ',
+                            style: const TextStyle(fontSize: 16)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _ChipState { done, current, next }
+
+class _StepChip extends StatelessWidget {
+  const _StepChip({
+    super.key,
+    required this.step,
+    required this.state,
+    required this.onTap,
+  });
+
+  final NamazStep step;
+  final _ChipState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final (Color bg, Color fg, Color? border) = switch (state) {
+      _ChipState.done => (p.mint100, p.onMint, null),
+      _ChipState.current => (p.green900, Colors.white, null),
+      _ChipState.next => (p.surface, p.textPrimary, p.borderStrong),
+    };
+    return Material(
+      color: bg,
+      shape: StadiumBorder(
+        side: border == null ? BorderSide.none : BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          child: Text(
+            state == _ChipState.done
+                ? '✓ ${step.title}'
+                : '${bn(step.number)}. ${step.title}',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: fg,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Step card: posture chip, title, Arabic, pronunciation, meaning, note.
+class StepCard extends StatelessWidget {
+  const StepCard({super.key, required this.step});
+
+  final NamazStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: p.mint100,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  step.posture,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: p.onMint,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              // Play button is added with audio support (assets/audio/<id>.mp3).
+              const SizedBox(height: AppTheme.touchTarget),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            step.title,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: p.heading,
+            ),
+          ),
+          if (step.badge != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+                decoration: BoxDecoration(
+                  color: p.gold200,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  step.badge!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: p.goldText,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          for (final r in step.recitations) ...[
+            const SizedBox(height: 14),
+            RecitationView(recitation: r),
+          ],
+          if (step.note != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: p.bg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lightbulb_outline, size: 18, color: p.gold700),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      step.note!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _NextPreview extends StatelessWidget {
+  const _NextPreview({required this.step, required this.onTap});
+
+  final NamazStep step;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: AppTheme.touchTarget),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'পরের ধাপ: ${step.title}',
+                style: TextStyle(fontSize: 14, color: p.textMuted),
+              ),
+            ),
+            Icon(Icons.arrow_forward, size: 18, color: p.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
