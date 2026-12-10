@@ -103,3 +103,10 @@ String bnTime(DateTime t) {
   final h12 = h % 12 == 0 ? 12 : h % 12;
   return '$period ${bn(h12)}:${bn(t.minute.toString().padLeft(2, '0'))}';
 }
+
+/// "৩০ মিনিট", "১ ঘণ্টা", "১ ঘণ্টা ৩০ মিনিট".
+String bnMinutes(int minutes) {
+  final h = minutes ~/ 60;
+  final m = minutes % 60;
+  return [if (h > 0) '${bn(h)} ঘণ্টা', if (m > 0) '${bn(m)} মিনিট'].join(' ');
+}

@@ -169,3 +169,67 @@ List<PlannedAlarm> planAlarms({
   }
   return plan;
 }
+
+/// One Tahajjud alarm: [minutesBefore] minutes before [fajr].
+class PlannedTahajjud {
+  const PlannedTahajjud({
+    required this.id,
+    required this.time,
+    required this.fajr,
+    required this.minutesBefore,
+  });
+
+  /// Notification id; [tahajjudIdBase] + day, so it never clashes with
+  /// waqt alarm ids (1…35).
+  final int id;
+  final tz.TZDateTime time;
+  final tz.TZDateTime fajr;
+  final int minutesBefore;
+}
+
+const int tahajjudIdBase = 1000;
+
+/// Tahajjud alarms before each Fajr of the next [days] days that are still in
+/// the future. Empty when the alarm is off.
+List<PlannedTahajjud> planTahajjud({
+  required DateTime now,
+  required City city,
+  required TahajjudSettings setting,
+  int days = 7,
+}) {
+  if (!setting.alarmEnabled) return const [];
+  final nowLocal = tz.TZDateTime.from(now, appLocation);
+  final plan = <PlannedTahajjud>[];
+  for (var d = 0; d <= days; d++) {
+    final date = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day + d);
+    final fajr = prayerTimesFor(date, city).fajr;
+    final time = fajr.subtract(Duration(minutes: setting.minutesBeforeFajr));
+    if (!time.isAfter(nowLocal)) continue;
+    plan.add(
+      PlannedTahajjud(
+        id: tahajjudIdBase + d,
+        time: time,
+        fajr: fajr,
+        minutesBefore: setting.minutesBeforeFajr,
+      ),
+    );
+    if (plan.length == days) break;
+  }
+  return plan;
+}
+
+/// When the Tahajjud alarm would next ring with [minutesBeforeFajr] (shown
+/// next to each choice, whether the alarm is on or not).
+tz.TZDateTime nextTahajjudTime({
+  required DateTime now,
+  required City city,
+  required int minutesBeforeFajr,
+}) => planTahajjud(
+  now: now,
+  city: city,
+  setting: TahajjudSettings(
+    alarmEnabled: true,
+    minutesBeforeFajr: minutesBeforeFajr,
+  ),
+  days: 1,
+).first.time;

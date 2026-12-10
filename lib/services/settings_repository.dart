@@ -9,6 +9,7 @@ import '../models/alarm_settings.dart';
 /// - `cityId`: String (default [defaultCityId])
 /// - `alarm.<waqt>`: map from [WaqtAlarm.toMap]
 /// - `alarmSound`: [AlarmSound] name
+/// - `tahajjud`: map from [TahajjudSettings.toMap]
 class SettingsRepository {
   SettingsRepository._(this._box);
 
@@ -58,4 +59,10 @@ class SettingsRepository {
 
   Future<void> setAlarmSound(AlarmSound sound) =>
       _box.put('alarmSound', sound.name);
+
+  TahajjudSettings get tahajjud =>
+      TahajjudSettings.fromMap(_box.get('tahajjud') as Map?);
+
+  Future<void> setTahajjud(TahajjudSettings value) =>
+      _box.put('tahajjud', value.toMap());
 }

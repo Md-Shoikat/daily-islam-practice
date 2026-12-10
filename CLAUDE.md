@@ -71,9 +71,12 @@ internet, no login, no analytics.
 - Waqt end: Fajr → sunrise, Dhuhr → Asr, Asr → Maghrib, Maghrib → Isha,
   Isha → next Fajr. Alarm modes: at start / start + 10 min / end − 20 min.
 - Box `settings` (`SettingsRepository`): `cityId`, `alarm.<waqt>`
-  ({enabled, mode}), `alarmSound`.
+  ({enabled, mode}), `alarmSound`, `tahajjud` ({rakats, alarmEnabled,
+  minutesBeforeFajr}; default 8 rakats, alarm off, 60 min).
 - `AlarmScheduler.rescheduleAll()` cancels all and schedules the next 7 days
-  (`planAlarms`). Called on app start, on resume (`HomeShell` lifecycle) and
+  (`planAlarms`) plus Tahajjud alarms (`planTahajjud`, ids from
+  `tahajjudIdBase` 1000, 'ফজরের X আগে'; choices `tahajjudAlarmOffsets`).
+  Called on app start, on resume (`HomeShell` lifecycle) and
   after any alarm/city/sound change. After reboot/app update the plugin's
   `ScheduledNotificationBootReceiver` (AndroidManifest) restores them.
   Before `init()` (widget tests) every scheduler method is a no-op.

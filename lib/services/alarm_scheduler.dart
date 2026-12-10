@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../data/namaz_content.dart';
 import '../models/alarm_settings.dart';
@@ -88,7 +89,12 @@ class AlarmScheduler {
         city: settings.city,
         alarms: settings.alarms,
       );
-      if (plan.isEmpty) return;
+      final tahajjud = planTahajjud(
+        now: DateTime.now(),
+        city: settings.city,
+        setting: settings.tahajjud,
+      );
+      if (plan.isEmpty && tahajjud.isEmpty) return;
 
       final exact = await canScheduleExact();
       final mode = exact
@@ -99,19 +105,31 @@ class AlarmScheduler {
         sound = AlarmSound.standard;
       }
 
-      for (final alarm in plan) {
+      Future<void> scheduleOne(
+        int id,
+        DateTime time,
+        String title,
+        String body,
+      ) async {
         try {
-          await _schedule(alarm, mode, sound);
+          await _schedule(id, time, title, body, mode, sound);
         } on PlatformException catch (e) {
           // e.g. azan selected but res/raw/azan.mp3 missing: use default.
           if (sound == AlarmSound.azan) {
             debugPrint('AlarmScheduler: azan sound failed ($e), using default');
             sound = AlarmSound.standard;
-            await _schedule(alarm, mode, sound);
+            await _schedule(id, time, title, body, mode, sound);
           } else {
             rethrow;
           }
         }
+      }
+
+      for (final a in plan) {
+        await scheduleOne(a.id, a.time, alarmTitle(a), alarmBody(a));
+      }
+      for (final t in tahajjud) {
+        await scheduleOne(t.id, t.time, tahajjudTitle, tahajjudBody(t));
       }
     } catch (e, st) {
       debugPrint('AlarmScheduler: reschedule failed: $e\n$st');
@@ -119,17 +137,20 @@ class AlarmScheduler {
   }
 
   Future<void> _schedule(
-    PlannedAlarm alarm,
+    int id,
+    DateTime time,
+    String title,
+    String body,
     AndroidScheduleMode mode,
     AlarmSound sound,
   ) {
     final azan = sound == AlarmSound.azan;
     return _plugin.zonedSchedule(
-      id: alarm.id,
-      scheduledDate: alarm.time,
+      id: id,
+      scheduledDate: tz.TZDateTime.from(time, appLocation),
       androidScheduleMode: mode,
-      title: alarmTitle(alarm),
-      body: alarmBody(alarm),
+      title: title,
+      body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           azan ? _azanChannel : _standardChannel,
@@ -146,6 +167,13 @@ class AlarmScheduler {
       ),
     );
   }
+
+  @visibleForTesting
+  static const String tahajjudTitle = 'তাহাজ্জুদের সময়';
+
+  @visibleForTesting
+  static String tahajjudBody(PlannedTahajjud t) =>
+      'ফজরের ${bnMinutes(t.minutesBefore)} আগে · ফজর শুরু ${bnTime(t.fajr)}';
 
   @visibleForTesting
   static String alarmTitle(PlannedAlarm a) =>

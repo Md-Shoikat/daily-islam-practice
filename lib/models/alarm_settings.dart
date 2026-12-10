@@ -53,3 +53,43 @@ class WaqtAlarm {
           mode: AlarmMode.fromName(map['mode'] as String?),
         );
 }
+
+/// How long before Fajr the Tahajjud alarm can ring (minutes).
+const List<int> tahajjudAlarmOffsets = [30, 45, 60, 90, 120];
+
+/// Tahajjud: chosen rakats and the optional alarm before Fajr.
+class TahajjudSettings {
+  const TahajjudSettings({
+    this.rakats = 8,
+    this.alarmEnabled = false,
+    this.minutesBeforeFajr = 60,
+  });
+
+  final int rakats;
+  final bool alarmEnabled;
+  final int minutesBeforeFajr;
+
+  TahajjudSettings copyWith({
+    int? rakats,
+    bool? alarmEnabled,
+    int? minutesBeforeFajr,
+  }) => TahajjudSettings(
+    rakats: rakats ?? this.rakats,
+    alarmEnabled: alarmEnabled ?? this.alarmEnabled,
+    minutesBeforeFajr: minutesBeforeFajr ?? this.minutesBeforeFajr,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'rakats': rakats,
+    'alarmEnabled': alarmEnabled,
+    'minutesBeforeFajr': minutesBeforeFajr,
+  };
+
+  factory TahajjudSettings.fromMap(Map<dynamic, dynamic>? map) => map == null
+      ? const TahajjudSettings()
+      : TahajjudSettings(
+          rakats: map['rakats'] as int? ?? 8,
+          alarmEnabled: map['alarmEnabled'] as bool? ?? false,
+          minutesBeforeFajr: map['minutesBeforeFajr'] as int? ?? 60,
+        );
+}

@@ -136,3 +136,18 @@ Future<void> pickAlarmSound(BuildContext context) async {
   await settings.setAlarmSound(picked);
   await AlarmScheduler.instance.rescheduleAll();
 }
+
+/// Saves the Tahajjud settings (asking for permission when the alarm is
+/// turned on) and reschedules all alarms.
+Future<void> updateTahajjud(
+  BuildContext context,
+  TahajjudSettings value,
+) async {
+  final settings = SettingsRepository.instance;
+  if (value.alarmEnabled && !settings.tahajjud.alarmEnabled) {
+    final ok = await ensureAlarmPermissions(context);
+    if (!ok) return;
+  }
+  await settings.setTahajjud(value);
+  await AlarmScheduler.instance.rescheduleAll();
+}
