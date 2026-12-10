@@ -67,3 +67,23 @@ Fazilat (ফজিলত) is left empty on purpose until it is added with a veri
 - লা ইলাহা ইল্লাল্লাহ — لَا إِلٰهَ إِلَّا اللّٰهُ — আল্লাহ ছাড়া কোনো উপাস্য নেই।
 - আস্তাগফিরুল্লাহ — أَسْتَغْفِرُ اللّٰهَ — আমি আল্লাহর কাছে ক্ষমা চাই।
 - রাব্বিগফিরলী — رَبِّ اغْفِرْ لِي — হে আমার রব, আমাকে ক্ষমা করুন।
+
+## নামাজের ধরন অনুযায়ী পার্থক্য (হানাফি) — DRAFT, needs scholar review
+The step guide must be generated per prayer part (waqt + type + rakat count), not one fixed 16-step list. Base steps are the 16 above; apply these rules:
+
+- **Niyyat text** is built from the part, e.g. "আমি এশার চার রাকাত সুন্নত নামাজ আল্লাহর জন্য কিবলামুখী হয়ে আদায় করছি।"
+- **Sana** only at the start of rakat 1 (exception: 4-rakat sunnat ghair muakkadah, see below).
+- **Each rakat**: (rakat 1 only: sana, a‘udhu) → bismillah → Fatiha → [surah if required] → ruku → rising → sijda → sitting between → 2nd sijda.
+- **Surah after Fatiha**:
+  - Fard: only in rakat 1 and 2. In rakat 3 and 4 of fard, only Fatiha.
+  - Sunnat, nafl, witr: in EVERY rakat (Fatiha + surah).
+- **First sitting (after rakat 2) in a 3- or 4-rakat prayer**:
+  - Fard, sunnat muakkadah (e.g. Dhuhr's 4 before fard), witr: read only tashahhud, then say "আল্লাহু আকবার" and stand for rakat 3.
+  - Sunnat ghair muakkadah (4 before Asr, 4 before Isha) and 4-rakat nafl: tashahhud + durood + dua masura, then stand; in rakat 3 start again with sana.
+- **Last sitting**: tashahhud → durood → dua masura → salam (right, then left).
+- **Witr (3 rakat, wajib)**: rakat 1–2 as usual with surah; first sitting tashahhud only; in rakat 3 after Fatiha + surah, say "আল্লাহু আকবার" raising hands to the ears, fold them again, read Dua Qunut, then go to ruku and finish normally.
+  - Dua Qunut:
+    - اللّٰهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ، وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ، وَنُثْنِي عَلَيْكَ الْخَيْرَ، وَنَشْكُرُكَ وَلَا نَكْفُرُكَ، وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ، اللّٰهُمَّ إِيَّاكَ نَعْبُدُ، وَلَكَ نُصَلِّي وَنَسْجُدُ، وَإِلَيْكَ نَسْعَىٰ وَنَحْفِدُ، وَنَرْجُو رَحْمَتَكَ، وَنَخْشَىٰ عَذَابَكَ، إِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ
+    - আল্লাহুম্মা ইন্না নাসতা‘ঈনুকা ওয়া নাসতাগফিরুকা, ওয়া নু’মিনু বিকা ওয়া নাতাওয়াক্কালু আলাইকা, ওয়া নুসনী আলাইকাল খাইর, ওয়া নাশকুরুকা ওয়ালা নাকফুরুকা, ওয়া নাখলা‘উ ওয়া নাতরুকু মাইঁ ইয়াফজুরুক। আল্লাহুম্মা ইয়্যাকা না‘বুদু, ওয়া লাকা নুসাল্লী ওয়া নাসজুদু, ওয়া ইলাইকা নাস‘আ ওয়া নাহফিদু, ওয়া নারজূ রাহমাতাকা, ওয়া নাখশা আযাবাকা, ইন্না আযাবাকা বিল কুফফারি মুলহিক।
+    - হে আল্লাহ! আমরা আপনার সাহায্য চাই, আপনার কাছে ক্ষমা চাই, আপনার প্রতি ঈমান আনি ও আপনার উপর ভরসা করি, আপনার উত্তম প্রশংসা করি, আপনার কৃতজ্ঞতা প্রকাশ করি এবং অকৃতজ্ঞ হই না; যে আপনার অবাধ্য হয় তাকে আমরা ত্যাগ ও বর্জন করি। হে আল্লাহ! আমরা শুধু আপনারই ইবাদত করি, আপনার জন্যই নামাজ পড়ি ও সিজদা করি, আপনার দিকেই ছুটে যাই ও এগিয়ে যাই, আপনার রহমতের আশা করি এবং আপনার শাস্তিকে ভয় করি; নিশ্চয়ই আপনার শাস্তি কাফিরদের উপর আপতিত হবে।
+- **Jaynamaz dua** stays marked "ঐচ্ছিক — আলেমের মত নিন".
