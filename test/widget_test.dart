@@ -1,30 +1,67 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:daily_islam_practice/models/wazifa.dart';
+import 'package:daily_islam_practice/utils/bangla.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:daily_islam_practice/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('Bangla helpers', () {
+    test('bn converts digits', () {
+      expect(bn(1234567890), '১২৩৪৫৬৭৮৯০');
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('bnNum groups South Asian style', () {
+      expect(bnNum(999), '৯৯৯');
+      expect(bnNum(10000), '১০,০০০');
+      expect(bnNum(1234567), '১২,৩৪,৫৬৭');
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('parseBnInt accepts Bangla and ASCII digits', () {
+      expect(parseBnInt('১০০০০'), 10000);
+      expect(parseBnInt(' 30 '), 30);
+      expect(parseBnInt('১০,০০০'), 10000);
+      expect(parseBnInt('abc'), isNull);
+    });
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('Wazifa', () {
+    Wazifa make({Map<String, int>? counts}) => Wazifa(
+          id: '1',
+          name: 'আস্তাগফিরুল্লাহ',
+          targetCount: 10000,
+          periodDays: 30,
+          startDate: DateTime.utc(2026, 12, 1),
+          createdAt: DateTime(2026, 12, 1),
+          dailyCounts: counts,
+        );
+
+    test('days left counts today and ends on the last day', () {
+      final w = make();
+      expect(w.daysLeft(DateTime.utc(2026, 12, 1)), 30);
+      expect(w.daysLeft(DateTime.utc(2026, 12, 30)), 1);
+      expect(w.daysLeft(DateTime.utc(2026, 12, 31)), 0);
+      expect(w.daysLeft(DateTime.utc(2026, 11, 20)), 30);
+    });
+
+    test('daily goal is remaining ÷ days left, rounded up', () {
+      expect(make().dailyGoal(DateTime.utc(2026, 12, 1)), 334); // 10000/30
+      final w = make(counts: {'2026-12-01': 5000});
+      // 5000 left over 29 days → 172.4 → 173
+      expect(w.dailyGoal(DateTime.utc(2026, 12, 2)), 173);
+    });
+
+    test('daily goal stays fixed while counting today', () {
+      final day = DateTime.utc(2026, 12, 1);
+      final before = make().dailyGoal(day);
+      final after = make(counts: {'2026-12-01': 200}).dailyGoal(day);
+      expect(after, before);
+    });
+
+    test('map round-trip keeps all fields', () {
+      final w = make(counts: {'2026-12-01': 12});
+      final copy = Wazifa.fromMap(Map<dynamic, dynamic>.of(w.toMap()));
+      expect(copy.name, w.name);
+      expect(copy.startDate, w.startDate);
+      expect(copy.dailyCounts, {'2026-12-01': 12});
+      expect(copy.totalDone, 12);
+    });
   });
 }
