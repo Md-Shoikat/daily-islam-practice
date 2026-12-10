@@ -170,6 +170,7 @@ class NamazStep {
     this.number = 0,
     this.rakat = 1,
     this.rakatLabel = '',
+    this.tasbihTarget,
   });
 
   /// Audio id (`assets/audio/<id>.mp3`). Steps with the same text share an
@@ -197,11 +198,15 @@ class NamazStep {
   /// Warning badge, e.g. for optional steps.
   final String? badge;
 
+  /// Salatut Tasbih: how many tasbih to count at this step (15 or 10).
+  final int? tasbihTarget;
+
   NamazStep _placed({
     required int number,
     required int rakat,
     required String rakatLabel,
     String? note,
+    int? tasbihTarget,
   }) => NamazStep(
     id: id,
     title: title,
@@ -212,6 +217,7 @@ class NamazStep {
     number: number,
     rakat: rakat,
     rakatLabel: rakatLabel,
+    tasbihTarget: tasbihTarget ?? this.tasbihTarget,
   );
 }
 
@@ -567,7 +573,23 @@ String niyyatText(WaqtInfo info, RakatPart part) =>
     'নামাজ আল্লাহর জন্য কিবলামুখী হয়ে আদায় করছি।';
 
 /// Builds the step guide for one rakat block of a waqt (Hanafi).
-List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
+List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) =>
+    buildSteps(part: part, niyyat: niyyatText(info, part));
+
+/// The generator behind every step guide (Hanafi rules from
+/// docs/namaz-content.md "নামাজের ধরন অনুযায়ী পার্থক্য").
+///
+/// [niyyat] is the example sentence shown on the niyyat step.
+/// [salatutTasbih] adds the 7 tasbih positions of Salatut Tasbih.
+/// [salamNote] replaces the note on the salam step; [afterSalam] steps are
+/// appended after it (e.g. the Istikhara dua).
+List<NamazStep> buildSteps({
+  required RakatPart part,
+  required String niyyat,
+  bool salatutTasbih = false,
+  String? salamNote,
+  List<NamazStep> afterSalam = const [],
+}) {
   final n = part.count;
   final kind = part.kind;
   // Sunnat ghair muakkadah and 4-rakat nafl: full first sitting, and rakat 3
@@ -577,7 +599,13 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
   final sanaAgain = fullFirstSitting && n == 4;
 
   final steps = <NamazStep>[];
-  void add(NamazStep s, int rakat, {String? sitting, String? note}) {
+  void add(
+    NamazStep s,
+    int rakat, {
+    String? sitting,
+    String? note,
+    int? tasbih,
+  }) {
     steps.add(
       s._placed(
         number: steps.length + 1,
@@ -586,16 +614,22 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
             ? rakatOrdinal(rakat)
             : '${rakatOrdinal(rakat)} · $sitting',
         note: note,
+        tasbihTarget: salatutTasbih ? tasbih : null,
       ),
     );
   }
+
+  /// Adds the Salatut Tasbih note to a step's own note.
+  String? withTasbih(String? note, String where) => salatutTasbih
+      ? [?note, '$where ১০ বার সালাতুত তাসবীহ পড়ুন।'].join(' ')
+      : note;
 
   add(
     _niyyat,
     1,
     note:
         'নিয়ত মূলত মনে মনে করা; মুখে বলা জরুরি নয়। উদাহরণ: '
-        '"${niyyatText(info, part)}"',
+        '"$niyyat"',
   );
   add(_jaynamazDua, 1);
   add(_takbirTahrima, 1);
@@ -611,8 +645,24 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
             : 'হাত বেঁধে নিচু স্বরে পড়ুন। এই নামাজে ৩য় রাকাত আবার সানা '
                   'দিয়ে শুরু হয়।',
       );
+      if (salatutTasbih) {
+        add(
+          _salatTasbih15,
+          r,
+          note: 'সানার পর, ফাতিহার আগে ১৫ বার পড়ুন।',
+          tasbih: 15,
+        );
+      }
       add(_auzuBismillah, r);
     } else {
+      if (salatutTasbih) {
+        add(
+          _salatTasbih15,
+          r,
+          note: 'এই রাকাতে সানা নেই; ফাতিহার আগে ১৫ বার পড়ুন।',
+          tasbih: 15,
+        );
+      }
       add(_bismillah, r);
     }
     final withSurah = kind != PrayerKind.fard || r <= 2;
@@ -624,14 +674,27 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
           : 'ফরজের ৩য়-৪র্থ রাকাতে ফাতিহার পর অন্য সূরা নেই; এরপর রুকুতে যান।',
     );
     if (withSurah) add(_surah, r);
+    if (salatutTasbih) {
+      add(
+        _salatTasbih10,
+        r,
+        note: 'ফাতিহা ও সূরার পর, রুকুর আগে দাঁড়িয়ে ১০ বার পড়ুন।',
+        tasbih: 10,
+      );
+    }
     if (kind == PrayerKind.witr && r == 3) {
       add(_qunutTakbir, r);
       add(_duaQunut, r);
     }
-    add(_ruku, r);
-    add(_rukuRising, r);
-    add(_sijda, r);
-    add(_jalsa, r);
+    add(_ruku, r, note: withTasbih(_ruku.note, 'রুকুর তাসবীহর পর'), tasbih: 10);
+    add(_rukuRising, r, note: withTasbih(null, 'সোজা দাঁড়িয়ে'), tasbih: 10);
+    add(
+      _sijda,
+      r,
+      note: withTasbih(_sijda.note, 'সিজদার তাসবীহর পর'),
+      tasbih: 10,
+    );
+    add(_jalsa, r, note: withTasbih(null, 'দুই সিজদার মাঝে বসে'), tasbih: 10);
 
     final String next;
     if (r == n) {
@@ -641,7 +704,15 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
     } else {
       next = 'এরপর "আল্লাহু আকবার" বলে ${rakatOrdinal(r + 1)}ের জন্য দাঁড়ান।';
     }
-    add(_secondSijda, r, note: 'কমপক্ষে ৩ বার পড়ুন। $next');
+    add(
+      _secondSijda,
+      r,
+      note: salatutTasbih
+          ? 'কমপক্ষে ৩ বার সিজদার তাসবীহ, তারপর ১০ বার সালাতুত তাসবীহ '
+                'পড়ুন। $next'
+          : 'কমপক্ষে ৩ বার পড়ুন। $next',
+      tasbih: 10,
+    );
 
     // First sitting after rakat 2 of a 3- or 4-rakat prayer.
     if (r == 2 && n > 2) {
@@ -686,6 +757,357 @@ List<NamazStep> stepsFor(WaqtInfo info, RakatPart part) {
   );
   add(_durood, n, sitting: last);
   add(_duaMasura, n, sitting: last);
-  add(_salam, n, sitting: last);
+  add(_salam, n, sitting: last, note: salamNote);
+  for (final s in afterSalam) {
+    add(s, n, sitting: 'নামাজের পর');
+  }
   return steps;
+}
+
+// ---------------------------------------------------------------------------
+// অন্যান্য নামাজ (docs/namaz-content.md "অন্যান্য নামাজ")
+// ---------------------------------------------------------------------------
+
+/// Note for duas and prayers the doc marks "আলেমের মত নিন".
+const String askAlimBadge = 'আলেমের মত নিন';
+
+/// Makruh / forbidden times, for nafl prayers.
+const String makruhNaflWarning =
+    'সূর্যোদয়, ঠিক দুপুর (যাওয়াল) ও সূর্যাস্তের সময় কোনো নামাজ পড়া যায় '
+    'না। এছাড়া ফজরের পর সূর্যোদয় পর্যন্ত এবং আসরের পর সূর্যাস্ত পর্যন্ত '
+    'নফল নামাজ মাকরূহ (হানাফি)।';
+
+/// Makruh / forbidden times, for qaza of fard prayers.
+const String makruhQazaWarning =
+    'সূর্যোদয়, ঠিক দুপুর (যাওয়াল) ও সূর্যাস্তের সময় কোনো নামাজ পড়া যায় '
+    'না। ফরজের কাযা ফজর ও আসরের পরেও পড়া যায়।';
+
+const Recitation salatTasbihText = Recitation(
+  arabic:
+      'سُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ '
+      'وَاللّٰهُ أَكْبَرُ',
+  pronunciation:
+      'সুবহানাল্লাহি ওয়াল হামদু লিল্লাহি ওয়া লা ইলাহা ইল্লাল্লাহু '
+      'ওয়াল্লাহু আকবার।',
+  meaning:
+      'আল্লাহ পবিত্র, সকল প্রশংসা আল্লাহর, আল্লাহ ছাড়া কোনো উপাস্য নেই, '
+      'আল্লাহ সবচেয়ে মহান।',
+);
+
+const NamazStep _salatTasbih15 = NamazStep(
+  id: 'namaz_tasbih_salat',
+  title: 'সালাতুত তাসবীহ (১৫ বার)',
+  posture: 'দাঁড়িয়ে (কিয়াম)',
+  recitations: [salatTasbihText],
+);
+
+const NamazStep _salatTasbih10 = NamazStep(
+  id: 'namaz_tasbih_salat',
+  title: 'সালাতুত তাসবীহ (১০ বার)',
+  posture: 'দাঁড়িয়ে (কিয়াম)',
+  recitations: [salatTasbihText],
+);
+
+const Recitation istikharaDua = Recitation(
+  arabic:
+      'اللّٰهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، '
+      'وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، '
+      'وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللّٰهُمَّ إِنْ '
+      'كُنْتَ تَعْلَمُ أَنَّ هٰذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي '
+      'وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، '
+      'وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هٰذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي '
+      'وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، '
+      'وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ',
+  pronunciation:
+      'আল্লাহুম্মা ইন্নী আসতাখীরুকা বি‘ইলমিকা, ওয়া আসতাকদিরুকা '
+      'বিকুদরাতিকা, ওয়া আসআলুকা মিন ফাদলিকাল আযীম, ফা-ইন্নাকা তাকদিরু '
+      'ওয়ালা আকদিরু, ওয়া তা‘লামু ওয়ালা আ‘লামু, ওয়া আনতা আল্লামুল '
+      'গুয়ূব। আল্লাহুম্মা ইন কুনতা তা‘লামু আন্না হাযাল আমরা খাইরুল লী '
+      'ফী দীনী ওয়া মা‘আশী ওয়া ‘আকিবাতি আমরী, ফাকদুরহু লী ওয়া '
+      'ইয়াসসিরহু লী, সুম্মা বারিক লী ফীহ। ওয়া ইন কুনতা তা‘লামু আন্না '
+      'হাযাল আমরা শাররুল লী ফী দীনী ওয়া মা‘আশী ওয়া ‘আকিবাতি আমরী, '
+      'ফাসরিফহু ‘আন্নী ওয়াসরিফনী ‘আনহু, ওয়াকদুর লিয়াল খাইরা হাইসু কানা, '
+      'সুম্মা আরদিনী বিহ।',
+  meaning:
+      'হে আল্লাহ! আমি আপনার জ্ঞানের মাধ্যমে আপনার কাছে কল্যাণ চাই, আপনার '
+      'শক্তির মাধ্যমে সামর্থ্য চাই এবং আপনার মহান অনুগ্রহ প্রার্থনা করি। '
+      'কেননা আপনি ক্ষমতা রাখেন, আমি রাখি না; আপনি জানেন, আমি জানি না; আর '
+      'আপনি গায়েবের বিষয়ে সর্বজ্ঞ। হে আল্লাহ! যদি আপনি জানেন যে এই কাজটি '
+      'আমার দ্বীন, জীবিকা ও পরিণামের জন্য কল্যাণকর, তবে তা আমার জন্য '
+      'নির্ধারণ করুন, সহজ করে দিন, তারপর তাতে বরকত দিন। আর যদি জানেন যে '
+      'এই কাজটি আমার দ্বীন, জীবিকা ও পরিণামের জন্য ক্ষতিকর, তবে তা আমার '
+      'থেকে সরিয়ে দিন এবং আমাকেও তা থেকে সরিয়ে দিন, আর যেখানেই কল্যাণ '
+      'থাকুক তা আমার জন্য নির্ধারণ করুন, তারপর তাতে আমাকে সন্তুষ্ট রাখুন।',
+);
+
+const Recitation hajatDua = Recitation(
+  arabic:
+      'لَا إِلٰهَ إِلَّا اللّٰهُ الْحَلِيمُ الْكَرِيمُ، سُبْحَانَ اللّٰهِ رَبِّ '
+      'الْعَرْشِ الْعَظِيمِ، الْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ، أَسْأَلُكَ '
+      'مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَالْغَنِيمَةَ مِنْ كُلِّ '
+      'بِرٍّ، وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ، لَا تَدَعْ لِي ذَنْبًا إِلَّا '
+      'غَفَرْتَهُ، وَلَا هَمًّا إِلَّا فَرَّجْتَهُ، وَلَا حَاجَةً هِيَ لَكَ رِضًا '
+      'إِلَّا قَضَيْتَهَا يَا أَرْحَمَ الرَّاحِمِينَ',
+  pronunciation:
+      'লা ইলাহা ইল্লাল্লাহুল হালীমুল কারীম, সুবহানাল্লাহি রাব্বিল ‘আরশিল '
+      '‘আযীম, আলহামদু লিল্লাহি রাব্বিল ‘আলামীন, আসআলুকা মূজিবাতি '
+      'রাহমাতিকা, ওয়া ‘আযা-ইমা মাগফিরাতিকা, ওয়াল গানীমাতা মিন কুল্লি '
+      'বিররিন, ওয়াস সালামাতা মিন কুল্লি ইসমিন, লা তাদা‘ লী যামবান ইল্লা '
+      'গাফারতাহু, ওয়ালা হাম্মান ইল্লা ফাররাজতাহু, ওয়ালা হাজাতান হিয়া লাকা '
+      'রিদান ইল্লা কাদাইতাহা, ইয়া আরহামার রাহিমীন।',
+  meaning:
+      'আল্লাহ ছাড়া কোনো উপাস্য নেই, যিনি সহনশীল ও মহানুভব। মহান আরশের রব '
+      'আল্লাহ পবিত্র। সকল প্রশংসা আল্লাহর, যিনি সৃষ্টিজগতের রব। আমি আপনার '
+      'কাছে চাই যা আপনার রহমত অবধারিত করে, যা আপনার ক্ষমা নিশ্চিত করে, '
+      'প্রত্যেক নেক কাজের অংশ এবং প্রত্যেক গুনাহ থেকে নিরাপত্তা। আমার কোনো '
+      'গুনাহ ক্ষমা না করে ছাড়বেন না, কোনো দুশ্চিন্তা দূর না করে ছাড়বেন না, '
+      'আর আপনার সন্তুষ্টি আছে এমন কোনো প্রয়োজন পূরণ না করে ছাড়বেন না, হে '
+      'সর্বশ্রেষ্ঠ দয়ালু।',
+);
+
+const NamazStep _istikharaDuaStep = NamazStep(
+  id: 'dua_istikhara',
+  title: 'ইস্তিখারার দোয়া',
+  posture: 'বসা',
+  note:
+      'সালামের পর পড়ুন। "হাযাল আমরা" বলার সময় নিজের কাজটা মনে মনে স্মরণ '
+      'করবেন। (সহীহ বুখারী)',
+  recitations: [istikharaDua],
+);
+
+const NamazStep _hajatDuaStep = NamazStep(
+  id: 'dua_hajat',
+  title: 'সালাতুল হাজতের দোয়া',
+  posture: 'বসা',
+  badge: '$askAlimBadge — ইমাম তিরমিযী সনদকে দুর্বল বলেছেন',
+  note:
+      'সালামের পর আল্লাহর প্রশংসা ও দরুদ পড়ুন, তারপর নিজের প্রয়োজন নিজের '
+      'ভাষায় চান। প্রচলিত দোয়া (তিরমিযী):',
+  recitations: [hajatDua],
+);
+
+enum OtherPrayer { tahajjud, istikhara, hajat, tasbih, qaza }
+
+class OtherPrayerInfo {
+  const OtherPrayerInfo({
+    required this.prayer,
+    required this.name,
+    required this.summary,
+    required this.time,
+    required this.rakatText,
+    required this.rules,
+    required this.warning,
+    this.niyyatName = '',
+    this.badge,
+    this.dua,
+    this.duaTitle,
+    this.duaId,
+    this.duaBadge,
+    this.duaSource,
+  });
+
+  final OtherPrayer prayer;
+
+  /// "তাহাজ্জুদ"
+  final String name;
+
+  /// One line for the card in the Namaz tab.
+  final String summary;
+
+  /// সময় / কখন.
+  final String time;
+
+  /// রাকাত.
+  final String rakatText;
+
+  /// নিয়ম, one item per line.
+  final List<String> rules;
+
+  /// Makruh-time warning.
+  final String warning;
+
+  /// Used in the niyyat: "আমি দুই রাকাত {niyyatName} নামাজ …".
+  final String niyyatName;
+
+  /// Prayer-level note (e.g. "আলেমের মত নিন" for Salatut Tasbih).
+  final String? badge;
+
+  final Recitation? dua;
+  final String? duaTitle;
+
+  /// Audio id for [dua].
+  final String? duaId;
+  final String? duaBadge;
+  final String? duaSource;
+}
+
+const List<OtherPrayerInfo> otherPrayers = [
+  OtherPrayerInfo(
+    prayer: OtherPrayer.tahajjud,
+    name: 'তাহাজ্জুদ',
+    summary: 'রাতের শেষ ভাগে · ২–১২ রাকাত',
+    time:
+        'এশার পর থেকে ফজরের আগ পর্যন্ত; উত্তম রাতের শেষ তৃতীয়াংশে, '
+        'কিছুক্ষণ ঘুমিয়ে উঠে।',
+    rakatText: '২ থেকে ১২, দুই দুই রাকাত করে; সাধারণত ৮।',
+    rules: [
+      'প্রতি ২ রাকাত নফলের নিয়মে (প্রতি রাকাতে ফাতিহা + সূরা)।',
+      'সব রাকাত শেষে নিজের ভাষায় দোয়া করুন।',
+    ],
+    warning: makruhNaflWarning,
+    niyyatName: 'তাহাজ্জুদ',
+  ),
+  OtherPrayerInfo(
+    prayer: OtherPrayer.istikhara,
+    name: 'ইস্তিখারা',
+    summary: 'সিদ্ধান্তের আগে · ২ রাকাত',
+    time: 'কোনো বৈধ কাজে সিদ্ধান্ত নেওয়ার আগে, মাকরূহ সময় ছাড়া যেকোনো সময়।',
+    rakatText: '২ (নফলের নিয়মে)',
+    rules: [
+      '২ রাকাত নফলের নিয়মে পড়ুন, তারপর ইস্তিখারার দোয়া।',
+      'দোয়ায় "হাযাল আমরা" বলার সময় নিজের কাজটা মনে মনে স্মরণ করবেন।',
+    ],
+    warning: makruhNaflWarning,
+    niyyatName: 'ইস্তিখারার',
+    dua: istikharaDua,
+    duaTitle: 'ইস্তিখারার দোয়া',
+    duaId: 'dua_istikhara',
+    duaSource: 'সহীহ বুখারী',
+  ),
+  OtherPrayerInfo(
+    prayer: OtherPrayer.hajat,
+    name: 'সালাতুল হাজত',
+    summary: 'প্রয়োজন বা বিপদে · ২ রাকাত',
+    time: 'কোনো প্রয়োজন বা বিপদে, মাকরূহ সময় ছাড়া।',
+    rakatText: '২ (নফলের নিয়মে)',
+    rules: [
+      '২ রাকাত নফলের নিয়মে পড়ুন।',
+      'এরপর আল্লাহর প্রশংসা, দরুদ, তারপর নিজের প্রয়োজন নিজের ভাষায় চান।',
+    ],
+    warning: makruhNaflWarning,
+    niyyatName: 'সালাতুল হাজতের',
+    dua: hajatDua,
+    duaTitle: 'প্রচলিত দোয়া',
+    duaId: 'dua_hajat',
+    duaBadge: '$askAlimBadge — ইমাম তিরমিযী সনদকে দুর্বল বলেছেন',
+    duaSource: 'তিরমিযী',
+  ),
+  OtherPrayerInfo(
+    prayer: OtherPrayer.tasbih,
+    name: 'সালাতুত তাসবীহ',
+    summary: '৪ রাকাত · প্রতি রাকাতে ৭৫ তাসবীহ',
+    time:
+        'মাকরূহ সময় ছাড়া; সম্ভব হলে প্রতিদিন, না হলে সপ্তাহে, মাসে, বছরে '
+        'বা জীবনে অন্তত একবার।',
+    rakatText: '৪, এক সালামে। প্রতি রাকাতে ৭৫ বার, মোট ৩০০ বার তাসবীহ।',
+    rules: [
+      'সানার পর (ফাতিহার আগে): ১৫ বার। ১ম ও ৩য় রাকাত সানা দিয়ে শুরু হয়; '
+          '২য় ও ৪র্থ রাকাতে ফাতিহার আগে ১৫ বার।',
+      'ফাতিহা ও সূরার পর, রুকুর আগে: ১০ বার',
+      'রুকুতে, রুকুর তাসবীহর পর: ১০ বার',
+      'রুকু থেকে উঠে দাঁড়িয়ে: ১০ বার',
+      'প্রথম সিজদায়, সিজদার তাসবীহর পর: ১০ বার',
+      'দুই সিজদার মাঝে বসে: ১০ বার',
+      'দ্বিতীয় সিজদায়: ১০ বার',
+      'মোট প্রতি রাকাতে ৭৫। (হানাফিদের প্রচলিত পদ্ধতি, আবদুল্লাহ ইবনুল '
+          'মুবারক থেকে বর্ণিত)',
+    ],
+    warning: makruhNaflWarning,
+    niyyatName: 'সালাতুত তাসবীহের',
+    badge: '$askAlimBadge — হাদিসটির মান নিয়ে আলেমদের মতভেদ আছে',
+    dua: salatTasbihText,
+    duaTitle: 'তাসবীহ',
+    duaId: 'namaz_tasbih_salat',
+  ),
+  OtherPrayerInfo(
+    prayer: OtherPrayer.qaza,
+    name: 'কাযা নামাজ',
+    summary: 'ছুটে যাওয়া ফরজ ও বিতর',
+    time:
+        'নিষিদ্ধ তিন সময় (সূর্যোদয়, ঠিক দুপুর, সূর্যাস্ত) ছাড়া যেকোনো '
+        'সময় পড়া যায়।',
+    rakatText: 'যে নামাজের কাযা, তার ফরজের রাকাত (বিতর ৩)।',
+    rules: [
+      'শুধু ফরজ নামাজ ও বিতর (হানাফি মতে ওয়াজিব) কাযা করতে হয়; সুন্নত '
+          'সাধারণত কাযা করতে হয় না।',
+      'নিয়তের উদাহরণ: "আমার জিম্মায় থাকা প্রথম ফজরের কাযা নামাজ আদায় '
+          'করছি।" অনেক বেশি কাযা থাকলে "প্রথম" বা "শেষ" বলে নির্দিষ্ট করা '
+          'যায়।',
+    ],
+    warning: makruhQazaWarning,
+  ),
+];
+
+OtherPrayerInfo otherPrayerInfo(OtherPrayer p) => otherPrayers[p.index];
+
+/// Rakat choices for Tahajjud (prayed two at a time).
+const List<int> tahajjudRakatChoices = [2, 4, 6, 8, 12];
+const int tahajjudDefaultRakats = 8;
+
+/// Step guide for one 2-rakat (or 4 for Salatut Tasbih) block of a nafl
+/// prayer from [otherPrayers]. Tahajjud is prayed as repeated 2-rakat sets.
+List<NamazStep> otherPrayerSteps(OtherPrayer prayer) {
+  final info = otherPrayerInfo(prayer);
+  final part = RakatPart(prayer == OtherPrayer.tasbih ? 4 : 2, PrayerKind.nafl);
+  return buildSteps(
+    part: part,
+    niyyat:
+        'আমি ${_countWords[part.count]} রাকাত ${info.niyyatName} নামাজ '
+        'আল্লাহর জন্য কিবলামুখী হয়ে আদায় করছি।',
+    salatutTasbih: prayer == OtherPrayer.tasbih,
+    salamNote: prayer == OtherPrayer.tahajjud
+        ? 'প্রথমে ডানে, তারপর বামে মুখ ফিরিয়ে বলুন। সব রাকাত শেষে নিজের '
+              'ভাষায় দোয়া করুন।'
+        : null,
+    afterSalam: switch (prayer) {
+      OtherPrayer.istikhara => const [_istikharaDuaStep],
+      OtherPrayer.hajat => const [_hajatDuaStep],
+      _ => const [],
+    },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// কাযা: only fard and witr are made up (Hanafi).
+// ---------------------------------------------------------------------------
+
+enum QazaPrayer { fajr, dhuhr, asr, maghrib, isha, witr }
+
+class QazaInfo {
+  const QazaInfo(this.prayer, this.name, this.possessive, this.part);
+
+  final QazaPrayer prayer;
+  final String name;
+
+  /// "ফজরের"
+  final String possessive;
+  final RakatPart part;
+}
+
+const List<QazaInfo> qazaPrayers = [
+  QazaInfo(QazaPrayer.fajr, 'ফজর', 'ফজরের', RakatPart(2, PrayerKind.fard)),
+  QazaInfo(QazaPrayer.dhuhr, 'যোহর', 'যোহরের', RakatPart(4, PrayerKind.fard)),
+  QazaInfo(QazaPrayer.asr, 'আসর', 'আসরের', RakatPart(4, PrayerKind.fard)),
+  QazaInfo(
+    QazaPrayer.maghrib,
+    'মাগরিব',
+    'মাগরিবের',
+    RakatPart(3, PrayerKind.fard),
+  ),
+  QazaInfo(QazaPrayer.isha, 'এশা', 'এশার', RakatPart(4, PrayerKind.fard)),
+  QazaInfo(QazaPrayer.witr, 'বিতর', 'বিতরের', RakatPart(3, PrayerKind.witr)),
+];
+
+QazaInfo qazaInfo(QazaPrayer p) => qazaPrayers[p.index];
+
+/// The qaza entry for a daily waqt's fard.
+QazaPrayer qazaForWaqt(Waqt w) => QazaPrayer.values[w.index];
+
+/// "আমার জিম্মায় থাকা প্রথম ফজরের কাযা নামাজ আদায় করছি।"
+String qazaNiyyatText(QazaInfo q) =>
+    'আমার জিম্মায় থাকা প্রথম ${q.possessive} কাযা নামাজ আদায় করছি।';
+
+List<NamazStep> qazaSteps(QazaPrayer p) {
+  final q = qazaInfo(p);
+  return buildSteps(part: q.part, niyyat: qazaNiyyatText(q));
 }

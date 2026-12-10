@@ -11,6 +11,7 @@ import '../../utils/bangla.dart';
 import '../../utils/dates.dart';
 import '../../widgets/alarm_controls.dart';
 import '../../widgets/common.dart';
+import 'other_prayer_screen.dart';
 import 'prayer_settings_screen.dart';
 import 'waqt_detail_screen.dart';
 
@@ -100,6 +101,12 @@ class NamazScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: AppTheme.sectionGap),
                 _WeekCard(repo: repo, today: now),
+                const SizedBox(height: AppTheme.sectionGap),
+                const SectionTitle('অন্যান্য নামাজ'),
+                for (final o in otherPrayers) ...[
+                  const SizedBox(height: 10),
+                  _OtherPrayerCard(info: o),
+                ],
               ],
             );
           },
@@ -363,6 +370,62 @@ class _WeekCard extends StatelessWidget {
         const SizedBox(height: 4),
         Text(label, style: TextStyle(fontSize: 11, color: p.textMuted)),
       ],
+    );
+  }
+}
+
+/// Card in "অন্যান্য নামাজ".
+class _OtherPrayerCard extends StatelessWidget {
+  const _OtherPrayerCard({required this.info});
+
+  final OtherPrayerInfo info;
+
+  static const _icons = {
+    OtherPrayer.tahajjud: Icons.nightlight_round,
+    OtherPrayer.istikhara: Icons.alt_route,
+    OtherPrayer.hajat: Icons.volunteer_activism,
+    OtherPrayer.tasbih: Icons.radio_button_checked,
+    OtherPrayer.qaza: Icons.history,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: p.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: Key('other-${info.prayer.name}'),
+        minTileHeight: 60,
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: p.gold100, shape: BoxShape.circle),
+          child: Icon(_icons[info.prayer], color: p.gold700, size: 22),
+        ),
+        title: Text(
+          info.name,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: p.heading,
+          ),
+        ),
+        subtitle: Text(
+          info.summary,
+          style: TextStyle(fontSize: 13, color: p.textMuted),
+        ),
+        trailing: Icon(Icons.chevron_right, color: p.textMuted),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => OtherPrayerScreen(prayer: info.prayer),
+          ),
+        ),
+      ),
     );
   }
 }

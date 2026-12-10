@@ -95,7 +95,7 @@ void main() {
     final qunut = steps.indexWhere((s) => s.id == 'namaz_dua_qunut');
     await tester.pumpWidget(
       DailyIslamApp(
-        home: NamazStepsScreen(
+        home: NamazStepsScreen.forWaqt(
           waqt: Waqt.isha,
           partIndex: 4,
           initialStep: qunut,

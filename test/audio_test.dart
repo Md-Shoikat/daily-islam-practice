@@ -46,8 +46,8 @@ void main() {
     await tester.runAsync(setUpRepo);
     AudioService.instance.available = {'namaz_niyyat'};
     await tester.pumpWidget(
-      const DailyIslamApp(
-        home: NamazStepsScreen(waqt: Waqt.fajr, partIndex: 1),
+      DailyIslamApp(
+        home: NamazStepsScreen.forWaqt(waqt: Waqt.fajr, partIndex: 1),
       ),
     );
     expect(find.byKey(const Key('play-namaz_niyyat')), findsOneWidget);

@@ -74,7 +74,7 @@ class WaqtDetailScreen extends StatelessWidget {
                   onOpen: (i) => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
-                          NamazStepsScreen(waqt: waqt, partIndex: i),
+                          NamazStepsScreen.forWaqt(waqt: waqt, partIndex: i),
                     ),
                   ),
                 ),

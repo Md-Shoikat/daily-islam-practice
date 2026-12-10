@@ -10,7 +10,7 @@ internet, no login, no analytics.
 |---|---|
 | ওজিফা — Wazifa tracker + tasbih counter | Built |
 | ক্যালেন্ডার — month grid of daily wazifa completion | Built |
-| নামাজ — 5-prayer tracker, prayer times + alarms, waqt detail, per-part step guide | Built |
+| নামাজ — 5-prayer tracker, prayer times + alarms, waqt detail, per-part step guide, অন্যান্য নামাজ | Built |
 | দোয়া — starter duas, detail, "ওজিফা হিসেবে যোগ করুন" | Built |
 
 ### Namaz
@@ -33,6 +33,19 @@ internet, no login, no analytics.
   sitting tashahhud → durood → dua masura → salam. Header "এশা · সুন্নত ৪
   রাকাত", "ধাপ X / N" and the step's rakat ("৩য় রাকাত"). Step ids name the
   text (`namaz_fatiha`), so repeated steps share one audio file.
+- The generator is `buildSteps(part:, niyyat:, salatutTasbih:, salamNote:,
+  afterSalam:)`; `stepsFor` (waqts), `otherPrayerSteps` and `qazaSteps` wrap
+  it. `NamazStepsScreen(title:, steps:, sets:)` shows any guide
+  (`.forWaqt(waqt:, partIndex:)` for daily waqts); `sets` > 1 repeats the
+  steps ("পরের ২ রাকাত", header "সেট X / N").
+- অন্যান্য নামাজ (below the weekly card): `otherPrayers` in
+  namaz_content.dart (তাহাজ্জুদ, ইস্তিখারা, সালাতুল হাজত, সালাতুত তাসবীহ,
+  কাযা). `OtherPrayerScreen` shows time, rakat, rules, the makruh warning
+  (`makruhNaflWarning` / `makruhQazaWarning`), the dua and the guide. Items
+  the doc marks "আলেমের মত নিন" carry `askAlimBadge` (`badge` / `duaBadge`).
+  Nafl ones use nafl rules (2 rakats; Salatut Tasbih 4 with
+  `tasbihTarget` on its 7 positions per rakat). Qaza guides use the fard /
+  witr rules with the qaza niyyat.
 
 ### Duas
 - All dua text is in `lib/data/duas.dart` only (id, name, arabic,

@@ -13,15 +13,37 @@ import '../../widgets/recitation_view.dart';
 class NamazStepsScreen extends StatefulWidget {
   const NamazStepsScreen({
     super.key,
-    required this.waqt,
-    required this.partIndex,
+    required this.title,
+    required this.steps,
+    this.subtitle = 'ধাপে ধাপে নামাজ',
+    this.sets = 1,
     this.initialStep = 0,
   });
 
-  final Waqt waqt;
+  /// Guide for one rakat block of a daily waqt.
+  factory NamazStepsScreen.forWaqt({
+    Key? key,
+    required Waqt waqt,
+    required int partIndex,
+    int initialStep = 0,
+  }) {
+    final info = waqtInfo(waqt);
+    final part = info.parts[partIndex];
+    return NamazStepsScreen(
+      key: key,
+      title: '${info.name} · ${part.title} ${bn(part.count)} রাকাত',
+      steps: stepsFor(info, part),
+      initialStep: initialStep,
+    );
+  }
 
-  /// Index into the waqt's [WaqtInfo.parts] (which rakat block to show).
-  final int partIndex;
+  /// e.g. "এশা · সুন্নত ৪ রাকাত".
+  final String title;
+  final String subtitle;
+  final List<NamazStep> steps;
+
+  /// How many times the steps are repeated (Tahajjud: 2 rakats per set).
+  final int sets;
   final int initialStep;
 
   @override
@@ -33,8 +55,8 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
     initialPage: widget.initialStep,
   );
   late int _index = widget.initialStep;
-  late final RakatPart _part = waqtInfo(widget.waqt).parts[widget.partIndex];
-  late final List<NamazStep> _steps = stepsFor(waqtInfo(widget.waqt), _part);
+  int _set = 1;
+  List<NamazStep> get _steps => widget.steps;
   late final _chipKeys = List.generate(_steps.length, (_) => GlobalKey());
 
   int get _total => _steps.length;
@@ -68,13 +90,20 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
     }
   }
 
+  void _nextSet() {
+    setState(() => _set++);
+    _pages.jumpToPage(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final info = waqtInfo(widget.waqt);
-    final part = _part;
     final step = _steps[_index];
     final isLast = _index == _total - 1;
+    final moreSets = _set < widget.sets;
+    final rakatText = widget.sets > 1
+        ? 'সেট ${bn(_set)} / ${bn(widget.sets)} · ${step.rakatLabel}'
+        : step.rakatLabel;
 
     return Scaffold(
       body: SafeArea(
@@ -91,11 +120,7 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  BackHeader(
-                    title:
-                        '${info.name} · ${part.title} ${bn(part.count)} রাকাত',
-                    subtitle: 'ধাপে ধাপে নামাজ',
-                  ),
+                  BackHeader(title: widget.title, subtitle: widget.subtitle),
                   const SizedBox(height: 10),
                   const Align(
                     alignment: Alignment.centerLeft,
@@ -113,14 +138,17 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                           color: p.heading,
                         ),
                       ),
-                      const Spacer(),
-                      Text(
-                        step.rakatLabel,
-                        key: const Key('step-rakat'),
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: p.gold700,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          rakatText,
+                          key: const Key('step-rakat'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: p.gold700,
+                          ),
                         ),
                       ),
                     ],
@@ -222,16 +250,22 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                       height: 52,
                       child: FilledButton(
                         key: const Key('next-step'),
-                        onPressed: isLast
-                            ? () => Navigator.of(context).maybePop()
-                            : () => _goTo(_index + 1),
+                        onPressed: !isLast
+                            ? () => _goTo(_index + 1)
+                            : moreSets
+                            ? _nextSet
+                            : () => Navigator.of(context).maybePop(),
                         style: FilledButton.styleFrom(
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: Text(
-                          isLast ? 'সম্পন্ন' : 'পরের ধাপ',
+                          !isLast
+                              ? 'পরের ধাপ'
+                              : moreSets
+                              ? 'পরের ২ রাকাত'
+                              : 'সম্পন্ন',
                           style: const TextStyle(fontSize: 16),
                         ),
                       ),
