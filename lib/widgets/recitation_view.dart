@@ -14,11 +14,8 @@ class RecitationView extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final r = recitation;
-    TextStyle label() => TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          color: p.gold700,
-        );
+    TextStyle label() =>
+        TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: p.gold700);
     final body = TextStyle(fontSize: 15, height: 1.5, color: p.textPrimary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

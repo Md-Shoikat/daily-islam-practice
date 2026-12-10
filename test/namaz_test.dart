@@ -44,8 +44,9 @@ void main() {
     expect(repo.readOn(day), {Waqt.isha});
   });
 
-  testWidgets('namaz tab: tick a prayer, open detail and step guide',
-      (tester) async {
+  testWidgets('namaz tab: tick a prayer, open detail and step guide', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2800);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -70,8 +71,16 @@ void main() {
     expect(find.text('মুয়াক্কাদা · আগে'), findsOneWidget);
     expect(find.text('পড়া হয়েছে ✓'), findsOneWidget);
     expect(find.text(draftNote), findsOneWidget);
+    expect(find.byKey(const Key('open-steps')), findsNothing);
+    expect(find.text('নিয়ম দেখুন ›'), findsNWidgets(2));
+    // "নামাজের পরের আমল" sits above the rakat cards.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('after-prayer-amal'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('rakat-part-0'))).dy),
+    );
 
-    await tester.tap(find.byKey(const Key('open-steps')));
+    // Tap the fard card (2nd part of Fajr).
+    await tester.tap(find.byKey(const Key('rakat-part-1')));
     await tester.pumpAndSettle();
     expect(find.text('ফজর · ফরজ ২ রাকাত'), findsOneWidget);
     expect(find.text('ধাপ ১ / ১৬'), findsOneWidget);

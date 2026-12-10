@@ -6,9 +6,7 @@ Future<bool> confirmDeleteWazifa(BuildContext context, String name) async {
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('ওজিফা মুছে ফেলবেন?'),
-      content: Text(
-        '"$name" এবং এর সব গণনার হিসাব স্থায়ীভাবে মুছে যাবে।',
-      ),
+      content: Text('"$name" এবং এর সব গণনার হিসাব স্থায়ীভাবে মুছে যাবে।'),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

@@ -11,9 +11,17 @@ import '../../widgets/recitation_view.dart';
 
 /// ধাপে ধাপে নামাজ (design 06/07): one page per step, prev/next.
 class NamazStepsScreen extends StatefulWidget {
-  const NamazStepsScreen({super.key, required this.waqt, this.initialStep = 0});
+  const NamazStepsScreen({
+    super.key,
+    required this.waqt,
+    required this.partIndex,
+    this.initialStep = 0,
+  });
 
   final Waqt waqt;
+
+  /// Index into the waqt's [WaqtInfo.parts] (which rakat block to show).
+  final int partIndex;
   final int initialStep;
 
   @override
@@ -21,8 +29,9 @@ class NamazStepsScreen extends StatefulWidget {
 }
 
 class _NamazStepsScreenState extends State<NamazStepsScreen> {
-  late final PageController _pages =
-      PageController(initialPage: widget.initialStep);
+  late final PageController _pages = PageController(
+    initialPage: widget.initialStep,
+  );
   late int _index = widget.initialStep;
   final _chipKeys = List.generate(namazSteps.length, (_) => GlobalKey());
 
@@ -61,6 +70,7 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final info = waqtInfo(widget.waqt);
+    final part = info.parts[widget.partIndex];
     final step = namazSteps[_index];
     final isLast = _index == _total - 1;
 
@@ -70,15 +80,19 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-                  AppTheme.screenPadTop, AppTheme.screenPadH, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+                AppTheme.screenPadH,
+                0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   BackHeader(
                     title: 'ধাপে ধাপে নামাজ',
                     subtitle:
-                        '${info.name} · ফরজ ${bn(info.fardRakats)} রাকাত',
+                        '${info.name} · ${part.title} ${bn(part.count)} রাকাত',
                   ),
                   const SizedBox(height: 10),
                   const Align(
@@ -122,8 +136,9 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
               height: 44,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppTheme.screenPadH),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.screenPadH,
+                ),
                 child: Row(
                   children: [
                     for (var i = 0; i < _total; i++) ...[
@@ -134,8 +149,8 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                         state: i < _index
                             ? _ChipState.done
                             : i == _index
-                                ? _ChipState.current
-                                : _ChipState.next,
+                            ? _ChipState.current
+                            : _ChipState.next,
                         onTap: () => _goTo(i),
                       ),
                     ],
@@ -151,7 +166,9 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                 onPageChanged: _onPageChanged,
                 itemBuilder: (context, i) => ListView(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.screenPadH, vertical: 4),
+                    horizontal: AppTheme.screenPadH,
+                    vertical: 4,
+                  ),
                   children: [
                     StepCard(step: namazSteps[i]),
                     if (i < _total - 1) ...[
@@ -167,7 +184,11 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                  AppTheme.screenPadH, 10, AppTheme.screenPadH, 16),
+                AppTheme.screenPadH,
+                10,
+                AppTheme.screenPadH,
+                16,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -181,8 +202,10 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Text('আগের ধাপ',
-                            style: TextStyle(fontSize: 16)),
+                        child: const Text(
+                          'আগের ধাপ',
+                          style: TextStyle(fontSize: 16),
+                        ),
                       ),
                     ),
                   ),
@@ -200,8 +223,10 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: Text(isLast ? 'সম্পন্ন' : 'পরের ধাপ',
-                            style: const TextStyle(fontSize: 16)),
+                        child: Text(
+                          isLast ? 'সম্পন্ন' : 'পরের ধাপ',
+                          style: const TextStyle(fontSize: 16),
+                        ),
                       ),
                     ),
                   ),
@@ -287,8 +312,10 @@ class StepCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 6,
+                  horizontal: 12,
+                ),
                 decoration: BoxDecoration(
                   color: p.mint100,
                   borderRadius: BorderRadius.circular(14),
@@ -320,8 +347,10 @@ class StepCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 4,
+                  horizontal: 10,
+                ),
                 decoration: BoxDecoration(
                   color: p.gold200,
                   borderRadius: BorderRadius.circular(10),

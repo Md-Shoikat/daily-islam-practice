@@ -58,22 +58,22 @@ class DayPrayerTimes {
   final tz.TZDateTime nextFajr;
 
   tz.TZDateTime startOf(Waqt w) => switch (w) {
-        Waqt.fajr => fajr,
-        Waqt.dhuhr => dhuhr,
-        Waqt.asr => asr,
-        Waqt.maghrib => maghrib,
-        Waqt.isha => isha,
-      };
+    Waqt.fajr => fajr,
+    Waqt.dhuhr => dhuhr,
+    Waqt.asr => asr,
+    Waqt.maghrib => maghrib,
+    Waqt.isha => isha,
+  };
 
   /// End of the waqt: Fajr → sunrise, Dhuhr → Asr, Asr → Maghrib,
   /// Maghrib → Isha, Isha → next Fajr.
   tz.TZDateTime endOf(Waqt w) => switch (w) {
-        Waqt.fajr => sunrise,
-        Waqt.dhuhr => asr,
-        Waqt.asr => maghrib,
-        Waqt.maghrib => isha,
-        Waqt.isha => nextFajr,
-      };
+    Waqt.fajr => sunrise,
+    Waqt.dhuhr => asr,
+    Waqt.asr => maghrib,
+    Waqt.maghrib => isha,
+    Waqt.isha => nextFajr,
+  };
 }
 
 /// Prayer times for the calendar day [date] (year/month/day are used).
@@ -83,10 +83,10 @@ DayPrayerTimes prayerTimesFor(DateTime date, City city) {
   final params = calculationParameters();
 
   adhan.PrayerTimes calc(DateTime d) => adhan.PrayerTimes.utc(
-        coords,
-        adhan.DateComponents(d.year, d.month, d.day),
-        params,
-      );
+    coords,
+    adhan.DateComponents(d.year, d.month, d.day),
+    params,
+  );
 
   tz.TZDateTime local(DateTime utc) => tz.TZDateTime.from(utc, loc);
 
@@ -110,9 +110,9 @@ tz.TZDateTime alarmTimeFor(AlarmMode mode, DayPrayerTimes times, Waqt waqt) {
     AlarmMode.atStart => start,
     AlarmMode.tenMinAfter => start.add(const Duration(minutes: 10)),
     AlarmMode.twentyMinBeforeEnd => () {
-        final t = times.endOf(waqt).subtract(const Duration(minutes: 20));
-        return t.isBefore(start) ? start : t;
-      }(),
+      final t = times.endOf(waqt).subtract(const Duration(minutes: 20));
+      return t.isBefore(start) ? start : t;
+    }(),
   };
 }
 
@@ -155,14 +155,16 @@ List<PlannedAlarm> planAlarms({
       if (setting == null || !setting.enabled) continue;
       final time = alarmTimeFor(setting.mode, times, w);
       if (!time.isAfter(nowLocal)) continue;
-      plan.add(PlannedAlarm(
-        id: d * Waqt.values.length + w.index + 1,
-        waqt: w,
-        mode: setting.mode,
-        time: time,
-        waqtStart: times.startOf(w),
-        waqtEnd: times.endOf(w),
-      ));
+      plan.add(
+        PlannedAlarm(
+          id: d * Waqt.values.length + w.index + 1,
+          waqt: w,
+          mode: setting.mode,
+          time: time,
+          waqtStart: times.startOf(w),
+          waqtEnd: times.endOf(w),
+        ),
+      );
     }
   }
   return plan;

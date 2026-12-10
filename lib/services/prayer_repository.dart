@@ -58,7 +58,10 @@ class PrayerRepository {
     final key = dateKey(day);
     if (set.isEmpty) return _box.delete(key);
     // Store in waqt order for readability.
-    final names = [for (final w in Waqt.values) if (set.contains(w)) w.name];
+    final names = [
+      for (final w in Waqt.values)
+        if (set.contains(w)) w.name,
+    ];
     return _box.put(key, names);
   }
 

@@ -42,8 +42,12 @@ class DuaDetailScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-              AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.screenPadH,
+            AppTheme.screenPadTop,
+            AppTheme.screenPadH,
+            AppTheme.screenPadTop,
+          ),
           children: [
             BackHeader(title: dua.name),
             const SizedBox(height: 10),

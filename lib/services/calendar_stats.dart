@@ -23,7 +23,7 @@ enum DayStatus {
 /// list of wazifas (already filtered by the selected chip).
 class CalendarStats {
   CalendarStats(this.wazifas, {DateTime? today})
-      : today = dateOnly(today ?? DateTime.now());
+    : today = dateOnly(today ?? DateTime.now());
 
   final List<Wazifa> wazifas;
   final DateTime today;

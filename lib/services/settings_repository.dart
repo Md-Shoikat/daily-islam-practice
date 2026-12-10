@@ -47,8 +47,8 @@ class SettingsRepository {
       WaqtAlarm.fromMap(_box.get('alarm.${waqt.name}') as Map?);
 
   Map<Waqt, WaqtAlarm> get alarms => {
-        for (final w in Waqt.values) w: alarmFor(w),
-      };
+    for (final w in Waqt.values) w: alarmFor(w),
+  };
 
   Future<void> setAlarm(Waqt waqt, WaqtAlarm alarm) =>
       _box.put('alarm.${waqt.name}', alarm.toMap());

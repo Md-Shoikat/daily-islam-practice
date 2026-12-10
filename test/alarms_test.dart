@@ -28,8 +28,10 @@ void main() {
     expect(s.city.name, 'ঢাকা');
     expect(s.alarms.values.every((a) => !a.enabled), isTrue);
     expect(s.alarmSound, AlarmSound.standard);
-    await s.setAlarm(Waqt.asr,
-        const WaqtAlarm(enabled: true, mode: AlarmMode.tenMinAfter));
+    await s.setAlarm(
+      Waqt.asr,
+      const WaqtAlarm(enabled: true, mode: AlarmMode.tenMinAfter),
+    );
     expect(s.alarmFor(Waqt.asr).mode, AlarmMode.tenMinAfter);
   });
 
@@ -44,12 +46,15 @@ void main() {
       waqtEnd: t.sunrise,
     );
     expect(AlarmScheduler.alarmTitle(a), 'ফজরের নামাজের সময়');
-    expect(AlarmScheduler.alarmBody(a),
-        'ফজরের ওয়াক্ত ২০ মিনিট পর শেষ হবে (${bnTime(t.sunrise)})');
+    expect(
+      AlarmScheduler.alarmBody(a),
+      'ফজরের ওয়াক্ত ২০ মিনিট পর শেষ হবে (${bnTime(t.sunrise)})',
+    );
   });
 
-  testWidgets('namaz rows show start times; bell toggles the alarm',
-      (tester) async {
+  testWidgets('namaz rows show start times; bell toggles the alarm', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2800);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -76,8 +81,7 @@ void main() {
     expect(find.text('সিলেট · আজকের সময়সূচি'), findsOneWidget);
   });
 
-  testWidgets('waqt detail: start time, alarm switch and mode',
-      (tester) async {
+  testWidgets('waqt detail: start time, alarm switch and mode', (tester) async {
     tester.view.physicalSize = const Size(1080, 3200);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -87,8 +91,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final times = prayerTimesFor(today(), cityById('dhaka'));
-    expect(tester.widget<Text>(find.byKey(const Key('waqt-start'))).data,
-        bnTime(times.maghrib));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('waqt-start'))).data,
+      bnTime(times.maghrib),
+    );
     expect(find.text('অ্যালার্ম'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('alarm-switch')));
@@ -101,9 +107,14 @@ void main() {
     expect(a.mode, AlarmMode.twentyMinBeforeEnd);
     // Mode chip shows Isha start − 20 min.
     expect(
-      find.text(bnTime(
-          tz.TZDateTime.from(times.isha, appLocation)
-              .subtract(const Duration(minutes: 20)))),
+      find.text(
+        bnTime(
+          tz.TZDateTime.from(
+            times.isha,
+            appLocation,
+          ).subtract(const Duration(minutes: 20)),
+        ),
+      ),
       findsOneWidget,
     );
   });

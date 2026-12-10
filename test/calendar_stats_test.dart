@@ -3,14 +3,14 @@ import 'package:daily_islam_practice/services/calendar_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Wazifa w(String id, Map<String, int> counts) => Wazifa(
-      id: id,
-      name: id,
-      targetCount: 100,
-      periodDays: 10, // goal 10/day if kept up
-      startDate: DateTime.utc(2026, 12, 1),
-      createdAt: DateTime(2026),
-      dailyCounts: counts,
-    );
+  id: id,
+  name: id,
+  targetCount: 100,
+  periodDays: 10, // goal 10/day if kept up
+  startDate: DateTime.utc(2026, 12, 1),
+  createdAt: DateTime(2026),
+  dailyCounts: counts,
+);
 
 void main() {
   final today = DateTime.utc(2026, 12, 5);
@@ -37,8 +37,10 @@ void main() {
     final a = w('a', {'2026-12-02': 12}); // goal 100 ÷ 9 → 12
     final b = w('b', {'2026-12-02': 3});
     final day = DateTime.utc(2026, 12, 2);
-    expect(CalendarStats([a, b], today: today).statusOf(day),
-        DayStatus.partial);
+    expect(
+      CalendarStats([a, b], today: today).statusOf(day),
+      DayStatus.partial,
+    );
     expect(CalendarStats([a], today: today).statusOf(day), DayStatus.complete);
   });
 

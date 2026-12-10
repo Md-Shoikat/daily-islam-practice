@@ -24,9 +24,7 @@ void main() {
 
   testWidgets('counter counts, undoes and celebrates', (tester) async {
     final repo = await tester.runAsync(setUpRepo);
-    await tester.runAsync(
-      () => repo!.save(sampleWazifa(target: 3, days: 1)),
-    );
+    await tester.runAsync(() => repo!.save(sampleWazifa(target: 3, days: 1)));
     await tester.pumpWidget(
       const DailyIslamApp(home: TasbihCounterScreen(wazifaId: 'w1')),
     );
@@ -50,8 +48,10 @@ void main() {
     await tapAndSettle(const Key('tasbih-circle'));
     await tapAndSettle(const Key('tasbih-circle'));
     expect(find.text('৩'), findsOneWidget);
-    expect(find.text('আলহামদুলিল্লাহ! পুরো ওজিফা সম্পন্ন হয়েছে'),
-        findsOneWidget);
+    expect(
+      find.text('আলহামদুলিল্লাহ! পুরো ওজিফা সম্পন্ন হয়েছে'),
+      findsOneWidget,
+    );
     expect(repo!.getById('w1')!.totalDone, 3);
   });
 

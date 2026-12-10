@@ -29,22 +29,23 @@ class AppTheme {
 
   static ThemeData _build(Brightness brightness, AppPalette p) {
     final isDark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: p.green900,
-      brightness: brightness,
-    ).copyWith(
-      primary: isDark ? p.onMint : p.green900,
-      onPrimary: isDark ? p.green900 : Colors.white,
-      secondary: p.gold500,
-      onSecondary: p.green900,
-      tertiary: p.gold500,
-      onTertiary: p.green900,
-      surface: p.surface,
-      onSurface: p.textPrimary,
-      onSurfaceVariant: p.textMuted,
-      outline: p.borderStrong,
-      outlineVariant: p.border,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: p.green900,
+          brightness: brightness,
+        ).copyWith(
+          primary: isDark ? p.onMint : p.green900,
+          onPrimary: isDark ? p.green900 : Colors.white,
+          secondary: p.gold500,
+          onSecondary: p.green900,
+          tertiary: p.gold500,
+          onTertiary: p.green900,
+          surface: p.surface,
+          onSurface: p.textPrimary,
+          onSurfaceVariant: p.textMuted,
+          outline: p.borderStrong,
+          outlineVariant: p.border,
+        );
 
     return ThemeData(
       useMaterial3: true,

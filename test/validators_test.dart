@@ -63,9 +63,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      const DailyIslamApp(home: WazifaFormScreen()),
-    );
+    await tester.pumpWidget(const DailyIslamApp(home: WazifaFormScreen()));
     await tester.enterText(find.byKey(const Key('field-arabic')), 'abc');
     await tester.enterText(find.byKey(const Key('field-target')), '0');
     await tester.enterText(find.byKey(const Key('field-days')), '400');
@@ -74,8 +72,10 @@ void main() {
 
     expect(find.text('নাম লিখুন'), findsOneWidget);
     expect(find.text('শুধু আরবি অক্ষর লিখুন'), findsOneWidget);
-    expect(find.text('লক্ষ্য ১ থেকে ১০,০০,০০০ এর মধ্যে হতে হবে'),
-        findsOneWidget);
+    expect(
+      find.text('লক্ষ্য ১ থেকে ১০,০০,০০০ এর মধ্যে হতে হবে'),
+      findsOneWidget,
+    );
     expect(find.text('দিন ১ থেকে ৩৬৫ এর মধ্যে হতে হবে'), findsOneWidget);
   });
 }

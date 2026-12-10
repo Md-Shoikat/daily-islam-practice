@@ -13,8 +13,10 @@ enum AlarmMode {
 
   final String label;
 
-  static AlarmMode fromName(String? name) => AlarmMode.values
-      .firstWhere((m) => m.name == name, orElse: () => AlarmMode.atStart);
+  static AlarmMode fromName(String? name) => AlarmMode.values.firstWhere(
+    (m) => m.name == name,
+    orElse: () => AlarmMode.atStart,
+  );
 }
 
 /// Alarm sound. [azan] needs a bundled azan file (see CLAUDE.md).
@@ -26,8 +28,10 @@ enum AlarmSound {
 
   final String label;
 
-  static AlarmSound fromName(String? name) => AlarmSound.values
-      .firstWhere((s) => s.name == name, orElse: () => AlarmSound.standard);
+  static AlarmSound fromName(String? name) => AlarmSound.values.firstWhere(
+    (s) => s.name == name,
+    orElse: () => AlarmSound.standard,
+  );
 }
 
 /// Alarm setting for one waqt.
@@ -37,10 +41,8 @@ class WaqtAlarm {
   final bool enabled;
   final AlarmMode mode;
 
-  WaqtAlarm copyWith({bool? enabled, AlarmMode? mode}) => WaqtAlarm(
-        enabled: enabled ?? this.enabled,
-        mode: mode ?? this.mode,
-      );
+  WaqtAlarm copyWith({bool? enabled, AlarmMode? mode}) =>
+      WaqtAlarm(enabled: enabled ?? this.enabled, mode: mode ?? this.mode);
 
   Map<String, dynamic> toMap() => {'enabled': enabled, 'mode': mode.name};
 

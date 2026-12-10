@@ -21,15 +21,14 @@ Wazifa sampleWazifa({
   int target = 300,
   int days = 30,
   Map<String, int>? counts,
-}) =>
-    Wazifa(
-      id: id,
-      name: name,
-      arabicText: arabic,
-      meaning: meaning,
-      targetCount: target,
-      periodDays: days,
-      startDate: today(),
-      createdAt: DateTime(2026),
-      dailyCounts: counts,
-    );
+}) => Wazifa(
+  id: id,
+  name: name,
+  arabicText: arabic,
+  meaning: meaning,
+  targetCount: target,
+  periodDays: days,
+  startDate: today(),
+  createdAt: DateTime(2026),
+  dailyCounts: counts,
+);

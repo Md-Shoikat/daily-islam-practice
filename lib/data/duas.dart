@@ -41,10 +41,10 @@ class Dua {
   bool get hasFazilat => fazilat != null && fazilat!.trim().isNotEmpty;
 
   Recitation get recitation => Recitation(
-        arabic: arabic,
-        pronunciation: pronunciation,
-        meaning: meaning,
-      );
+    arabic: arabic,
+    pronunciation: pronunciation,
+    meaning: meaning,
+  );
 }
 
 const List<Dua> duas = [

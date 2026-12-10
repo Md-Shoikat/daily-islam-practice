@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers/test_app.dart';
 
 void main() {
-  testWidgets('calendar shows chips, month, legend and stats',
-      (tester) async {
+  testWidgets('calendar shows chips, month, legend and stats', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -33,9 +32,9 @@ void main() {
     await tester.pump();
     expect(find.text('১ দিন'), findsOneWidget);
 
-    BoxDecoration deco() => tester
-        .widget<Container>(find.byKey(Key('day-$key')))
-        .decoration! as BoxDecoration;
+    BoxDecoration deco() =>
+        tester.widget<Container>(find.byKey(Key('day-$key'))).decoration!
+            as BoxDecoration;
     expect(deco().color, const Color(0xFF1E7A55)); // green/700
   });
 }

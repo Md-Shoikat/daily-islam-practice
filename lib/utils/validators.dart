@@ -16,9 +16,7 @@ const int meaningMaxLength = 200;
 /// Arabic letters (incl. extended letters and alef wasla), harakat, superscript
 /// alef, tatweel, Quranic small marks, and whitespace. No digits or
 /// punctuation.
-final RegExp _arabicOnly = RegExp(
-  r'^[ؠ-ٰٟ-ۓە-ۭۺ-ۿ\s]+$',
-);
+final RegExp _arabicOnly = RegExp(r'^[ؠ-ٰٟ-ۓە-ۭۺ-ۿ\s]+$');
 
 String? validateName(String? value) {
   final v = value?.trim() ?? '';
@@ -45,19 +43,11 @@ String? validateMeaning(String? value) {
   return null;
 }
 
-String? validateTarget(String? value) => _validateRange(
-      value,
-      label: 'লক্ষ্য',
-      min: targetMin,
-      max: targetMax,
-    );
+String? validateTarget(String? value) =>
+    _validateRange(value, label: 'লক্ষ্য', min: targetMin, max: targetMax);
 
-String? validatePeriod(String? value) => _validateRange(
-      value,
-      label: 'দিন',
-      min: periodMin,
-      max: periodMax,
-    );
+String? validatePeriod(String? value) =>
+    _validateRange(value, label: 'দিন', min: periodMin, max: periodMax);
 
 String? _validateRange(
   String? value, {

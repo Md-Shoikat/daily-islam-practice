@@ -25,8 +25,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   static DateTime _firstOfMonth(DateTime d) => DateTime.utc(d.year, d.month);
 
   void _shiftMonth(int delta) => setState(() {
-        _month = DateTime.utc(_month.year, _month.month + delta);
-      });
+    _month = DateTime.utc(_month.year, _month.month + delta);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +49,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
             final stats = CalendarStats(filtered);
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-                  AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+              ),
               children: [
                 Text(
                   'ক্যালেন্ডার',
@@ -168,7 +172,15 @@ class _MonthCard extends StatelessWidget {
   final VoidCallback onPrev;
   final VoidCallback onNext;
 
-  static const _weekdays = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+  static const _weekdays = [
+    'শনি',
+    'রবি',
+    'সোম',
+    'মঙ্গল',
+    'বুধ',
+    'বৃহঃ',
+    'শুক্র',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -235,8 +247,11 @@ class _MonthCard extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: _cell(context, r * 7 + c - offset + 1,
-                            daysInMonth),
+                        child: _cell(
+                          context,
+                          r * 7 + c - offset + 1,
+                          daysInMonth,
+                        ),
                       ),
                     ),
                 ],
@@ -289,12 +304,12 @@ class _MonthCard extends StatelessWidget {
   }
 
   static String _statusLabel(DayStatus s) => switch (s) {
-        DayStatus.complete => 'সম্পূর্ণ',
-        DayStatus.partial => 'আংশিক',
-        DayStatus.notRead => 'পড়া হয়নি',
-        DayStatus.none => 'কোনো লক্ষ্য ছিল না',
-        DayStatus.future => 'সামনের দিন',
-      };
+    DayStatus.complete => 'সম্পূর্ণ',
+    DayStatus.partial => 'আংশিক',
+    DayStatus.notRead => 'পড়া হয়নি',
+    DayStatus.none => 'কোনো লক্ষ্য ছিল না',
+    DayStatus.future => 'সামনের দিন',
+  };
 }
 
 class _NavButton extends StatelessWidget {
@@ -336,21 +351,21 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     Widget item(String label, Color color, {Color? border}) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(4),
-                border: border == null ? null : Border.all(color: border),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 13, color: p.textMuted)),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 14,
+          height: 14,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+            border: border == null ? null : Border.all(color: border),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: TextStyle(fontSize: 13, color: p.textMuted)),
+      ],
+    );
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 16,

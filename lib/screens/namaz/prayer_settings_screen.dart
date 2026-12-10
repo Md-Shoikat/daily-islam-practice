@@ -25,8 +25,12 @@ class PrayerSettingsScreen extends StatelessWidget {
           builder: (context, _, _) {
             final selected = settings.city;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-                  AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+              ),
               children: [
                 const BackHeader(title: 'নামাজের সময় সেটিংস'),
                 const SizedBox(height: AppTheme.sectionGap),

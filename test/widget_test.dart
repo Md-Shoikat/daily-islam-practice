@@ -24,14 +24,14 @@ void main() {
 
   group('Wazifa', () {
     Wazifa make({Map<String, int>? counts}) => Wazifa(
-          id: '1',
-          name: 'আস্তাগফিরুল্লাহ',
-          targetCount: 10000,
-          periodDays: 30,
-          startDate: DateTime.utc(2026, 12, 1),
-          createdAt: DateTime(2026, 12, 1),
-          dailyCounts: counts,
-        );
+      id: '1',
+      name: 'আস্তাগফিরুল্লাহ',
+      targetCount: 10000,
+      periodDays: 30,
+      startDate: DateTime.utc(2026, 12, 1),
+      createdAt: DateTime(2026, 12, 1),
+      dailyCounts: counts,
+    );
 
     test('days left counts today and ends on the last day', () {
       final w = make();

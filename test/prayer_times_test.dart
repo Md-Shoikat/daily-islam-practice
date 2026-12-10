@@ -15,10 +15,12 @@ void main() {
   test('Dhaka, 10 Dec 2026: order and plausible times (Asia/Dhaka)', () {
     final t = prayerTimesFor(DateTime.utc(2026, 12, 10), dhaka);
     // ignore: avoid_print
-    print([
-      for (final w in Waqt.values) '${w.name} ${bnTime(t.startOf(w))}',
-      'sunrise ${bnTime(t.sunrise)}',
-    ].join(', '));
+    print(
+      [
+        for (final w in Waqt.values) '${w.name} ${bnTime(t.startOf(w))}',
+        'sunrise ${bnTime(t.sunrise)}',
+      ].join(', '),
+    );
     expect(t.fajr.location.name, 'Asia/Dhaka');
     expect(t.fajr.isBefore(t.sunrise), isTrue);
     expect(t.sunrise.isBefore(t.dhuhr), isTrue);
@@ -48,10 +50,14 @@ void main() {
   test('alarm modes', () {
     final t = prayerTimesFor(DateTime.utc(2026, 12, 10), dhaka);
     expect(alarmTimeFor(AlarmMode.atStart, t, Waqt.asr), t.asr);
-    expect(alarmTimeFor(AlarmMode.tenMinAfter, t, Waqt.asr),
-        t.asr.add(const Duration(minutes: 10)));
-    expect(alarmTimeFor(AlarmMode.twentyMinBeforeEnd, t, Waqt.asr),
-        t.maghrib.subtract(const Duration(minutes: 20)));
+    expect(
+      alarmTimeFor(AlarmMode.tenMinAfter, t, Waqt.asr),
+      t.asr.add(const Duration(minutes: 10)),
+    );
+    expect(
+      alarmTimeFor(AlarmMode.twentyMinBeforeEnd, t, Waqt.asr),
+      t.maghrib.subtract(const Duration(minutes: 20)),
+    );
   });
 
   test('plan covers 7 days, only enabled waqts, only future times', () {
@@ -65,7 +71,9 @@ void main() {
         Waqt.dhuhr: const WaqtAlarm(enabled: true),
         Waqt.asr: const WaqtAlarm(enabled: false),
         Waqt.maghrib: const WaqtAlarm(
-            enabled: true, mode: AlarmMode.twentyMinBeforeEnd),
+          enabled: true,
+          mode: AlarmMode.twentyMinBeforeEnd,
+        ),
       },
     );
     // Today: maghrib only. Next 6 days: fajr, dhuhr, maghrib.

@@ -37,8 +37,9 @@ void main() {
     await tester.tap(find.byKey(const Key('add-as-wazifa')));
     await tester.pumpAndSettle();
     expect(find.text('নতুন ওজিফা'), findsOneWidget);
-    final arabicField =
-        tester.widget<TextFormField>(find.byKey(const Key('field-arabic')));
+    final arabicField = tester.widget<TextFormField>(
+      find.byKey(const Key('field-arabic')),
+    );
     expect(arabicField.controller!.text, 'أَسْتَغْفِرُ اللّٰهَ');
 
     await tester.enterText(find.byKey(const Key('field-target')), '১০০');

@@ -16,8 +16,8 @@ class Wazifa {
     required DateTime startDate,
     required this.createdAt,
     Map<String, int>? dailyCounts,
-  })  : startDate = dateOnly(startDate),
-        dailyCounts = dailyCounts ?? {};
+  }) : startDate = dateOnly(startDate),
+       dailyCounts = dailyCounts ?? {};
 
   final String id;
   final String name;
@@ -71,8 +71,10 @@ class Wazifa {
   /// instead of shrinking with every tap, and past days can be evaluated
   /// as they were on that day (for the calendar).
   int dailyGoal(DateTime day) {
-    final remainingAtDayStart =
-        (targetCount - doneBefore(day)).clamp(0, targetCount);
+    final remainingAtDayStart = (targetCount - doneBefore(day)).clamp(
+      0,
+      targetCount,
+    );
     final days = daysLeft(day);
     if (days <= 0) return remainingAtDayStart;
     return (remainingAtDayStart / days).ceil();
@@ -96,30 +98,29 @@ class Wazifa {
     int? periodDays,
     DateTime? startDate,
     Map<String, int>? dailyCounts,
-  }) =>
-      Wazifa(
-        id: id,
-        name: name ?? this.name,
-        arabicText: clearArabicText ? null : (arabicText ?? this.arabicText),
-        meaning: clearMeaning ? null : (meaning ?? this.meaning),
-        targetCount: targetCount ?? this.targetCount,
-        periodDays: periodDays ?? this.periodDays,
-        startDate: startDate ?? this.startDate,
-        createdAt: createdAt,
-        dailyCounts: dailyCounts ?? Map.of(this.dailyCounts),
-      );
+  }) => Wazifa(
+    id: id,
+    name: name ?? this.name,
+    arabicText: clearArabicText ? null : (arabicText ?? this.arabicText),
+    meaning: clearMeaning ? null : (meaning ?? this.meaning),
+    targetCount: targetCount ?? this.targetCount,
+    periodDays: periodDays ?? this.periodDays,
+    startDate: startDate ?? this.startDate,
+    createdAt: createdAt,
+    dailyCounts: dailyCounts ?? Map.of(this.dailyCounts),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'arabicText': arabicText,
-        'meaning': meaning,
-        'targetCount': targetCount,
-        'periodDays': periodDays,
-        'startDate': dateKey(startDate),
-        'createdAt': createdAt.millisecondsSinceEpoch,
-        'dailyCounts': Map<String, int>.of(dailyCounts),
-      };
+    'id': id,
+    'name': name,
+    'arabicText': arabicText,
+    'meaning': meaning,
+    'targetCount': targetCount,
+    'periodDays': periodDays,
+    'startDate': dateKey(startDate),
+    'createdAt': createdAt.millisecondsSinceEpoch,
+    'dailyCounts': Map<String, int>.of(dailyCounts),
+  };
 
   /// Hive returns `Map<dynamic, dynamic>`, so every field is cast explicitly.
   factory Wazifa.fromMap(Map<dynamic, dynamic> map) {
@@ -132,8 +133,7 @@ class Wazifa {
       targetCount: map['targetCount'] as int,
       periodDays: map['periodDays'] as int,
       startDate: parseDateKey(map['startDate'] as String),
-      createdAt:
-          DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] as int),
       dailyCounts: {
         for (final e in rawCounts.entries) e.key as String: e.value as int,
       },

@@ -46,10 +46,12 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
     super.initState();
     final w = widget.existing;
     _name = TextEditingController(text: w?.name ?? widget.initialName ?? '');
-    _arabic =
-        TextEditingController(text: w?.arabicText ?? widget.initialArabic ?? '');
-    _meaning =
-        TextEditingController(text: w?.meaning ?? widget.initialMeaning ?? '');
+    _arabic = TextEditingController(
+      text: w?.arabicText ?? widget.initialArabic ?? '',
+    );
+    _meaning = TextEditingController(
+      text: w?.meaning ?? widget.initialMeaning ?? '',
+    );
     _target = TextEditingController(text: w == null ? '' : bn(w.targetCount));
     _days = TextEditingController(text: w == null ? '' : bn(w.periodDays));
     _startDate = w?.startDate ?? today();
@@ -69,8 +71,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
     final now = today();
     final picked = await showDatePicker(
       context: context,
-      initialDate:
-          DateTime(_startDate.year, _startDate.month, _startDate.day),
+      initialDate: DateTime(_startDate.year, _startDate.month, _startDate.day),
       firstDate: DateTime(now.year - 10),
       lastDate: DateTime(now.year + 10),
       helpText: 'শুরুর তারিখ',
@@ -197,8 +198,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
               decoration: InputDecoration(
                 labelText: 'মোট লক্ষ্য (বার) *',
                 hintText: 'যেমন: ১০০০০',
-                helperText:
-                    '${bnNum(targetMin)} থেকে ${bnNum(targetMax)} বার',
+                helperText: '${bnNum(targetMin)} থেকে ${bnNum(targetMax)} বার',
               ),
               validator: validateTarget,
             ),

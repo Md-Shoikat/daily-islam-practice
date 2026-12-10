@@ -19,16 +19,21 @@ Future<bool> ensureAlarmPermissions(BuildContext context) async {
     final go = await _explain(
       context,
       title: 'নোটিফিকেশনের অনুমতি দরকার',
-      body: 'নামাজের ওয়াক্ত হলে মনে করিয়ে দিতে অ্যাপটির নোটিফিকেশন পাঠানোর '
+      body:
+          'নামাজের ওয়াক্ত হলে মনে করিয়ে দিতে অ্যাপটির নোটিফিকেশন পাঠানোর '
           'অনুমতি দরকার। পরের ধাপে "অনুমতি দিন" (Allow) চাপুন।',
     );
     if (!go) return false;
     final granted = await scheduler.requestNotifications();
     if (!granted) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('অনুমতি ছাড়া অ্যালার্ম বাজানো যাবে না। ফোনের সেটিংস '
-            'থেকে এই অ্যাপের নোটিফিকেশন চালু করুন।'),
-      ));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'অনুমতি ছাড়া অ্যালার্ম বাজানো যাবে না। ফোনের সেটিংস '
+            'থেকে এই অ্যাপের নোটিফিকেশন চালু করুন।',
+          ),
+        ),
+      );
       return false;
     }
   }
@@ -38,7 +43,8 @@ Future<bool> ensureAlarmPermissions(BuildContext context) async {
     final go = await _explain(
       context,
       title: 'ঠিক সময়ে অ্যালার্ম',
-      body: 'অ্যালার্ম যেন ঠিক ওয়াক্তের সময়ে বাজে, সে জন্য "অ্যালার্ম ও '
+      body:
+          'অ্যালার্ম যেন ঠিক ওয়াক্তের সময়ে বাজে, সে জন্য "অ্যালার্ম ও '
           'রিমাইন্ডার" অনুমতি দরকার। পরের পাতায় এই অ্যাপের সুইচটি চালু করে '
           'ফিরে আসুন। অনুমতি না দিলে অ্যালার্ম কয়েক মিনিট দেরিতে বাজতে পারে।',
     );
@@ -117,8 +123,9 @@ Future<void> pickAlarmSound(BuildContext context) async {
               subtitle: s == AlarmSound.azan && !azanOk
                   ? const Text('আজানের অডিও ফাইল এখনো যোগ করা হয়নি')
                   : null,
-              trailing:
-                  settings.alarmSound == s ? const Icon(Icons.check) : null,
+              trailing: settings.alarmSound == s
+                  ? const Icon(Icons.check)
+                  : null,
               onTap: () => Navigator.of(context).pop(s),
             ),
         ],

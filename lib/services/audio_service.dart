@@ -26,8 +26,9 @@ class AudioService {
   /// Reads which audio files are bundled. Safe to call more than once.
   Future<void> init({AssetBundle? bundle}) async {
     try {
-      final manifest =
-          await AssetManifest.loadFromAssetBundle(bundle ?? rootBundle);
+      final manifest = await AssetManifest.loadFromAssetBundle(
+        bundle ?? rootBundle,
+      );
       _available = idsFromAssets(manifest.listAssets());
     } catch (e) {
       debugPrint('AudioService: could not read asset manifest: $e');
@@ -38,12 +39,12 @@ class AudioService {
   /// Extracts ids from asset paths like `assets/audio/<id>.mp3`.
   @visibleForTesting
   static Set<String> idsFromAssets(Iterable<String> assets) => {
-        for (final a in assets)
-          if (a.startsWith(folder) &&
-              a.endsWith('.mp3') &&
-              !a.substring(folder.length).contains('/'))
-            a.substring(folder.length, a.length - 4),
-      };
+    for (final a in assets)
+      if (a.startsWith(folder) &&
+          a.endsWith('.mp3') &&
+          !a.substring(folder.length).contains('/'))
+        a.substring(folder.length, a.length - 4),
+  };
 
   @visibleForTesting
   set available(Set<String> ids) => _available = ids;

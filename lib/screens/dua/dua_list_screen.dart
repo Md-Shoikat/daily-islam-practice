@@ -17,8 +17,12 @@ class DuaListScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-              AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.screenPadH,
+            AppTheme.screenPadTop,
+            AppTheme.screenPadH,
+            AppTheme.screenPadTop,
+          ),
           children: [
             Text(
               'দোয়া',

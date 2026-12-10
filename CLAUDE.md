@@ -20,6 +20,9 @@ internet, no login, no analytics.
   `lib/data/namaz_content.dart` only. Never put religious text in widgets.
   Screens using it show `DraftNotice` ("খসড়া — আলেম দ্বারা যাচাই চলছে")
   until an alim verifies the content.
+- Waqt detail order: hero → "নামাজের পরের আমল" → rakat cards → alarm card.
+  Each rakat card ("নিয়ম দেখুন ›") opens `NamazStepsScreen(waqt:,
+  partIndex:)` for that part; there is no general "ধাপে ধাপে" button.
 
 ### Duas
 - All dua text is in `lib/data/duas.dart` only (id, name, arabic,

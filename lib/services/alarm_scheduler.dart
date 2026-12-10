@@ -37,9 +37,10 @@ class AlarmScheduler {
   /// Android raw resource name for the custom azan (res/raw/azan.mp3).
   static const String azanRawResource = 'azan';
 
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   Future<void> init() async {
     if (_ready) return;

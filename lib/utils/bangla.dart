@@ -1,7 +1,18 @@
 /// Helpers for showing numbers and dates in Bangla.
 library;
 
-const List<String> _bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+const List<String> _bnDigits = [
+  '০',
+  '১',
+  '২',
+  '৩',
+  '৪',
+  '৫',
+  '৬',
+  '৭',
+  '৮',
+  '৯',
+];
 
 const List<String> bnMonths = [
   'জানুয়ারি',
@@ -22,9 +33,10 @@ final RegExp _asciiDigit = RegExp(r'[0-9]');
 final RegExp _bnDigit = RegExp(r'[০-৯]');
 
 /// Replaces ASCII digits in [value] with Bangla digits. `bn(123)` → `১২৩`.
-String bn(Object value) => value
-    .toString()
-    .replaceAllMapped(_asciiDigit, (m) => _bnDigits[m[0]!.codeUnitAt(0) - 48]);
+String bn(Object value) => value.toString().replaceAllMapped(
+  _asciiDigit,
+  (m) => _bnDigits[m[0]!.codeUnitAt(0) - 48],
+);
 
 /// Formats an integer with South Asian grouping (১,০০,০০০) in Bangla digits.
 String bnNum(int value) {
@@ -49,7 +61,9 @@ String bnNum(int value) {
 
 /// Converts Bangla digits in [input] to ASCII so it can be parsed.
 String toAsciiDigits(String input) => input.replaceAllMapped(
-    _bnDigit, (m) => String.fromCharCode(48 + _bnDigits.indexOf(m[0]!)));
+  _bnDigit,
+  (m) => String.fromCharCode(48 + _bnDigits.indexOf(m[0]!)),
+);
 
 /// Parses an integer typed with either ASCII or Bangla digits.
 int? parseBnInt(String input) =>

@@ -58,48 +58,32 @@ class WaqtDetailScreen extends StatelessWidget {
                   onToggleRead: () => repo.toggle(now, waqt),
                 ),
                 const SizedBox(height: AppTheme.sectionGap),
+                _RowCard(
+                  key: const Key('after-prayer-amal'),
+                  icon: Icons.auto_awesome,
+                  title: 'নামাজের পরের আমল',
+                  onTap: () => showComingSoon(context),
+                ),
+                const SizedBox(height: AppTheme.sectionGap),
                 SectionTitle(
                   'মোট ${bn(info.totalRakats)} রাকাত — এই ক্রমে পড়ুন',
                 ),
                 const SizedBox(height: 10),
-                _RakatGrid(parts: info.parts),
+                _RakatGrid(
+                  parts: info.parts,
+                  onOpen: (i) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          NamazStepsScreen(waqt: waqt, partIndex: i),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: AppTheme.sectionGap),
                 _AlarmCard(
                   waqt: waqt,
                   alarm: settings.alarmFor(waqt),
                   sound: settings.alarmSound,
                   times: times,
-                ),
-                const SizedBox(height: AppTheme.sectionGap),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    key: const Key('open-steps'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.palette.gold500,
-                      foregroundColor: context.palette.green900,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      textStyle: const TextStyle(
-                        fontFamily: AppTheme.banglaFont,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => NamazStepsScreen(waqt: waqt),
-                      ),
-                    ),
-                    child: const Text('ধাপে ধাপে নামাজ পড়ুন →'),
-                  ),
-                ),
-                const SizedBox(height: AppTheme.sectionGap),
-                _RowCard(
-                  icon: Icons.auto_awesome,
-                  title: 'নামাজের পরের আমল',
-                  onTap: () => showComingSoon(context),
                 ),
               ],
             );
@@ -209,9 +193,10 @@ class _ReadChip extends StatelessWidget {
 }
 
 class _RakatGrid extends StatelessWidget {
-  const _RakatGrid({required this.parts});
+  const _RakatGrid({required this.parts, required this.onOpen});
 
   final List<RakatPart> parts;
+  final ValueChanged<int> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +211,12 @@ class _RakatGrid extends StatelessWidget {
             for (var i = 0; i < parts.length; i++)
               SizedBox(
                 width: width,
-                child: _RakatCard(number: i + 1, part: parts[i]),
+                child: _RakatCard(
+                  key: Key('rakat-part-$i'),
+                  number: i + 1,
+                  part: parts[i],
+                  onTap: () => onOpen(i),
+                ),
               ),
           ],
         );
@@ -236,73 +226,97 @@ class _RakatGrid extends StatelessWidget {
 }
 
 class _RakatCard extends StatelessWidget {
-  const _RakatCard({required this.number, required this.part});
+  const _RakatCard({
+    super.key,
+    required this.number,
+    required this.part,
+    required this.onTap,
+  });
 
   final int number;
   final RakatPart part;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final fard = part.isFard;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: fard ? p.mint100 : p.surface,
+    return Material(
+      color: fard ? p.mint100 : p.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: fard ? p.mint100 : p.border),
+        side: BorderSide(color: fard ? p.mint100 : p.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: p.green900,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              bn(number),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                bn(part.count),
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  color: p.heading,
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.green900,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  bn(number),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Text('রাকাত', style: TextStyle(fontSize: 13, color: p.textMuted)),
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    bn(part.count),
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                      color: p.heading,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'রাকাত',
+                    style: TextStyle(fontSize: 13, color: p.textMuted),
+                  ),
+                ],
+              ),
+              Text(
+                part.type,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: fard ? p.onMint : p.textPrimary,
+                ),
+              ),
+              if (part.subLabel != null)
+                Text(
+                  part.subLabel!,
+                  style: TextStyle(fontSize: 12, color: p.textMuted),
+                ),
+              const SizedBox(height: 8),
+              Text(
+                'নিয়ম দেখুন ›',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: p.gold700,
+                ),
+              ),
             ],
           ),
-          Text(
-            part.type,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: fard ? p.onMint : p.textPrimary,
-            ),
-          ),
-          if (part.subLabel != null)
-            Text(
-              part.subLabel!,
-              style: TextStyle(fontSize: 12, color: p.textMuted),
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -310,6 +324,7 @@ class _RakatCard extends StatelessWidget {
 
 class _RowCard extends StatelessWidget {
   const _RowCard({
+    super.key,
     required this.icon,
     required this.title,
     required this.onTap,

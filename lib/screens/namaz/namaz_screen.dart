@@ -27,16 +27,22 @@ class NamazScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable:
-              Listenable.merge([repo.listenable(), settings.listenable()]),
+          listenable: Listenable.merge([
+            repo.listenable(),
+            settings.listenable(),
+          ]),
           builder: (context, _) {
             final now = today();
             final read = repo.readOn(now);
             final city = settings.city;
             final times = prayerTimesFor(now, city);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
-                  AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+                AppTheme.screenPadH,
+                AppTheme.screenPadTop,
+              ),
               children: [
                 Row(
                   children: [
@@ -120,8 +126,10 @@ class _TodaySummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('আজ পড়েছেন',
-              style: TextStyle(fontSize: 13, color: p.textOnDarkMuted)),
+          Text(
+            'আজ পড়েছেন',
+            style: TextStyle(fontSize: 13, color: p.textOnDarkMuted),
+          ),
           Text(
             '${bn(read.length)} / ৫ ওয়াক্ত',
             style: const TextStyle(
@@ -329,8 +337,8 @@ class _WeekCard extends StatelessWidget {
     final (Color bg, Color fg) = future
         ? (p.bg, p.textMuted)
         : count == 5
-            ? (p.green700, Colors.white)
-            : (p.gold200, p.goldText);
+        ? (p.green700, Colors.white)
+        : (p.gold200, p.goldText);
     return Column(
       children: [
         Container(

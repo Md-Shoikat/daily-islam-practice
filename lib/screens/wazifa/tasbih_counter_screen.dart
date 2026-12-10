@@ -104,7 +104,11 @@ class _CounterView extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-              AppTheme.screenPadH, AppTheme.screenPadTop, AppTheme.screenPadH, 24),
+            AppTheme.screenPadH,
+            AppTheme.screenPadTop,
+            AppTheme.screenPadH,
+            24,
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(0, constraints.maxHeight - 52),
@@ -165,7 +169,9 @@ class _CounterView extends StatelessWidget {
                             key: const ValueKey('banner'),
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 16),
+                              vertical: 12,
+                              horizontal: 16,
+                            ),
                             decoration: BoxDecoration(
                               color: p.gold500,
                               borderRadius: BorderRadius.circular(14),
