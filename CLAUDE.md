@@ -14,13 +14,24 @@ internet, no login, no analytics.
 | দোয়া — duas | Placeholder |
 
 ### Wazifa rules
-- A wazifa has a name, optional Arabic text, a target count, a period in days
+- A wazifa has a name, optional Arabic text, optional meaning (অর্থ), a target count, a period in days
   and a start date. The end date is `startDate + periodDays - 1` (inclusive).
 - Counts are stored **per day** in `Wazifa.dailyCounts` (`yyyy-MM-dd` → count),
   so the calendar tab can read history later.
 - `daysLeft(day)` includes `day` itself.
 - `dailyGoal(day)` = (remaining at the *start* of `day`) ÷ days left, rounded
   up. Today's own count is excluded so the goal stays fixed during the day.
+- Form validation (`lib/utils/validators.dart`, Bangla messages): name
+  required, max 40 user-visible characters; target 1–1,000,000; period 1–365
+  days; Arabic optional but only Arabic letters, harakat and spaces
+  ("শুধু আরবি অক্ষর লিখুন"); meaning optional, max 200.
+
+## Reference docs
+
+- `docs/design-spec.md` — approved Figma design values (colours, sizes,
+  per-screen layout 01–07). Follow it exactly for styling.
+- `docs/namaz-content.md` — DRAFT religious content (rakat order, 16 prayer
+  steps, starter duas). Needs scholar review before release.
 
 ## Folder structure
 
@@ -34,6 +45,7 @@ lib/
   theme/app_theme.dart   Colours, fonts, ThemeData
   utils/bangla.dart      Bangla digits/number/date formatting and parsing
   utils/dates.dart       Date-only helpers and the yyyy-MM-dd storage key
+  utils/validators.dart  Form validators (pure, unit-tested)
 assets/fonts/            Bundled fonts + their OFL licenses
 test/                    Unit tests (model logic, Bangla helpers)
 ```

@@ -5,6 +5,7 @@ import '../../services/wazifa_repository.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/bangla.dart';
 import '../../utils/dates.dart';
+import '../../utils/validators.dart';
 import '../../widgets/confirm_delete_dialog.dart';
 
 /// Add a new wazifa, or edit [existing] when given.
@@ -21,6 +22,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _arabic;
+  late final TextEditingController _meaning;
   late final TextEditingController _target;
   late final TextEditingController _days;
   late DateTime _startDate;
@@ -34,6 +36,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
     final w = widget.existing;
     _name = TextEditingController(text: w?.name ?? '');
     _arabic = TextEditingController(text: w?.arabicText ?? '');
+    _meaning = TextEditingController(text: w?.meaning ?? '');
     _target = TextEditingController(text: w == null ? '' : bn(w.targetCount));
     _days = TextEditingController(text: w == null ? '' : bn(w.periodDays));
     _startDate = w?.startDate ?? today();
@@ -43,17 +46,10 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
   void dispose() {
     _name.dispose();
     _arabic.dispose();
+    _meaning.dispose();
     _target.dispose();
     _days.dispose();
     super.dispose();
-  }
-
-  String? _validatePositive(String? value, String label, {int max = 100000000}) {
-    final n = parseBnInt(value ?? '');
-    if (n == null) return '$label লিখুন (সংখ্যায়)';
-    if (n <= 0) return '$label শূন্যের বেশি হতে হবে';
-    if (n > max) return '$label অনেক বড়';
-    return null;
   }
 
   Future<void> _pickDate() async {
@@ -76,6 +72,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
     setState(() => _saving = true);
     final repo = WazifaRepository.instance;
     final arabic = _arabic.text.trim();
+    final meaning = _meaning.text.trim();
     final target = parseBnInt(_target.text)!;
     final days = parseBnInt(_days.text)!;
     final existing = widget.existing;
@@ -85,6 +82,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
             id: WazifaRepository.newId(),
             name: _name.text.trim(),
             arabicText: arabic.isEmpty ? null : arabic,
+            meaning: meaning.isEmpty ? null : meaning,
             targetCount: target,
             periodDays: days,
             startDate: _startDate,
@@ -95,6 +93,8 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
             name: _name.text.trim(),
             arabicText: arabic.isEmpty ? null : arabic,
             clearArabicText: arabic.isEmpty,
+            meaning: meaning.isEmpty ? null : meaning,
+            clearMeaning: meaning.isEmpty,
             targetCount: target,
             periodDays: days,
             startDate: _startDate,
@@ -116,7 +116,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final days = parseBnInt(_days.text);
-    final endDate = days != null && days > 0
+    final endDate = days != null && days >= periodMin && days <= periodMax
         ? _startDate.add(Duration(days: days - 1))
         : null;
 
@@ -134,21 +134,23 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
       ),
       body: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           children: [
             TextFormField(
+              key: const Key('field-name'),
               controller: _name,
-              textCapitalization: TextCapitalization.sentences,
+              maxLength: nameMaxLength,
               decoration: const InputDecoration(
-                labelText: 'নাম',
+                labelText: 'নাম *',
                 hintText: 'যেমন: আস্তাগফিরুল্লাহ',
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'নাম লিখুন' : null,
+              validator: validateName,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             TextFormField(
+              key: const Key('field-arabic'),
               controller: _arabic,
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
@@ -158,28 +160,47 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
               decoration: const InputDecoration(
                 labelText: 'আরবি (ঐচ্ছিক)',
                 hintText: 'أَسْتَغْفِرُ اللّٰهَ',
+                helperText: 'শুধু আরবি অক্ষর ও হরকত',
               ),
+              validator: validateArabic,
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('field-meaning'),
+              controller: _meaning,
+              minLines: 1,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'অর্থ (ঐচ্ছিক)',
+                hintText: 'যেমন: আমি আল্লাহর কাছে ক্ষমা চাই',
+              ),
+              validator: validateMeaning,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('field-target'),
               controller: _target,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'মোট লক্ষ্য (বার)',
+              decoration: InputDecoration(
+                labelText: 'মোট লক্ষ্য (বার) *',
                 hintText: 'যেমন: ১০০০০',
+                helperText:
+                    '${bnNum(targetMin)} থেকে ${bnNum(targetMax)} বার',
               ),
-              validator: (v) => _validatePositive(v, 'লক্ষ্য'),
+              validator: validateTarget,
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('field-days'),
               controller: _days,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'সময়কাল (দিন)',
+              decoration: InputDecoration(
+                labelText: 'সময়কাল (দিন) *',
                 hintText: 'যেমন: ৩০',
+                helperText: '${bn(periodMin)} থেকে ${bn(periodMax)} দিন',
               ),
               onChanged: (_) => setState(() {}),
-              validator: (v) => _validatePositive(v, 'দিন', max: 3650),
+              validator: validatePeriod,
             ),
             const SizedBox(height: 16),
             ListTile(
@@ -200,6 +221,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
             ),
             const SizedBox(height: 32),
             FilledButton.icon(
+              key: const Key('save-button'),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check),
               label: const Padding(

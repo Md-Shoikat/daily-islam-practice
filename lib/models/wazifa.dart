@@ -10,6 +10,7 @@ class Wazifa {
     required this.id,
     required this.name,
     this.arabicText,
+    this.meaning,
     required this.targetCount,
     required this.periodDays,
     required DateTime startDate,
@@ -21,6 +22,7 @@ class Wazifa {
   final String id;
   final String name;
   final String? arabicText;
+  final String? meaning;
   final int targetCount;
   final int periodDays;
   final DateTime startDate;
@@ -70,6 +72,8 @@ class Wazifa {
     String? name,
     String? arabicText,
     bool clearArabicText = false,
+    String? meaning,
+    bool clearMeaning = false,
     int? targetCount,
     int? periodDays,
     DateTime? startDate,
@@ -79,6 +83,7 @@ class Wazifa {
         id: id,
         name: name ?? this.name,
         arabicText: clearArabicText ? null : (arabicText ?? this.arabicText),
+        meaning: clearMeaning ? null : (meaning ?? this.meaning),
         targetCount: targetCount ?? this.targetCount,
         periodDays: periodDays ?? this.periodDays,
         startDate: startDate ?? this.startDate,
@@ -90,6 +95,7 @@ class Wazifa {
         'id': id,
         'name': name,
         'arabicText': arabicText,
+        'meaning': meaning,
         'targetCount': targetCount,
         'periodDays': periodDays,
         'startDate': dateKey(startDate),
@@ -104,6 +110,7 @@ class Wazifa {
       id: map['id'] as String,
       name: map['name'] as String,
       arabicText: map['arabicText'] as String?,
+      meaning: map['meaning'] as String?,
       targetCount: map['targetCount'] as int,
       periodDays: map['periodDays'] as int,
       startDate: parseDateKey(map['startDate'] as String),
