@@ -57,7 +57,10 @@ internet, no login, no analytics.
   month = 30 days) to every prayer.
 - Daily tracker: a waqt not ticked after its end time shows "কাযা তালিকায়
   যোগ করুন" (adds 1 owed, once per waqt and day; then "কাযা তালিকায় আছে").
-  Isha ends at next Fajr, i.e. the next day, so it is never offered.
+  Isha ends at the next day's Fajr, so after today's Fajr an unticked
+  Isha of yesterday shows a banner on today's screen ("পড়েছিলাম" ticks it,
+  "কাযা তালিকায় যোগ করুন" adds it). Adding Isha asks "বিতরও কি পড়া
+  হয়নি?" (checkbox, off by default) to add one witr too.
   `NamazScreen(clock:)` lets tests set the time.
 
 ### Duas

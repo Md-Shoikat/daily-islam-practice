@@ -142,12 +142,18 @@ class QazaRepository {
       );
 
   /// "কাযা তালিকায় যোগ করুন" from the daily tracker: owes one more fard of
-  /// [waqt] and remembers it so the offer is not shown again.
-  Future<void> addFromTracker(DateTime day, Waqt waqt) async {
+  /// [waqt] and remembers it so the offer is not shown again. [alsoWitr]
+  /// (Isha only) owes one witr too.
+  Future<void> addFromTracker(
+    DateTime day,
+    Waqt waqt, {
+    bool alsoWitr = false,
+  }) async {
     if (wasAdded(day, waqt)) return;
     final key = 'added.${dateKey(day)}';
     final list = [...(_box.get(key) as List? ?? const []), waqt.name];
     await _box.put(key, list);
     await addOwed(qazaForWaqt(waqt), 1);
+    if (alsoWitr) await addOwed(QazaPrayer.witr, 1);
   }
 }

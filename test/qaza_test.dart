@@ -1,3 +1,4 @@
+import 'package:daily_islam_practice/data/cities.dart';
 import 'package:daily_islam_practice/data/namaz_content.dart';
 import 'package:daily_islam_practice/main.dart';
 import 'package:daily_islam_practice/screens/namaz/namaz_screen.dart';
@@ -150,7 +151,8 @@ void main() {
     expect(find.byKey(const Key('add-qaza-asr')), findsOneWidget);
     expect(find.byKey(const Key('add-qaza-maghrib')), findsOneWidget);
     expect(find.byKey(const Key('add-qaza-isha')), findsNothing);
-    expect(find.text('কাযা তালিকায় যোগ করুন'), findsNWidgets(3));
+    // 3 rows + the banner for yesterday's Isha.
+    expect(find.text('কাযা তালিকায় যোগ করুন'), findsNWidgets(4));
 
     await tester.tap(find.byKey(const Key('add-qaza-asr')));
     await settle(tester);
@@ -166,5 +168,90 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('কাযা তালিকায় যোগ করুন'), findsNothing);
+    expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
+  });
+
+  testWidgets("after Fajr: yesterday's unticked Isha, with optional witr", (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(setUpRepo);
+    final d = today();
+    final yesterday = d.subtract(const Duration(days: 1));
+    final q = QazaRepository.instance;
+    final fajr = prayerTimesFor(d, cityById('dhaka')).fajr;
+
+    // Before today's Fajr, yesterday's Isha waqt is still running.
+    final before = fajr.subtract(const Duration(minutes: 5));
+    await tester.pumpWidget(
+      DailyIslamApp(home: NamazScreen(clock: () => before)),
+    );
+    expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
+
+    final after = fajr.add(const Duration(minutes: 5));
+    await tester.pumpWidget(
+      DailyIslamApp(home: NamazScreen(clock: () => after)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('missed-isha-banner')), findsOneWidget);
+
+    // Cancel adds nothing.
+    await tester.tap(find.byKey(const Key('add-qaza-isha-yesterday')));
+    await tester.pumpAndSettle();
+    expect(find.text('বিতরও কি পড়া হয়নি?'), findsOneWidget);
+    await tester.tap(find.text('বাতিল'));
+    await settle(tester);
+    expect(q.totalOwed, 0);
+
+    await tester.tap(find.byKey(const Key('add-qaza-isha-yesterday')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('qaza-witr-check')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('qaza-isha-add')));
+    await settle(tester);
+    expect(q.owed(QazaPrayer.isha), 1);
+    expect(q.owed(QazaPrayer.witr), 1);
+    expect(q.wasAdded(yesterday, Waqt.isha), isTrue);
+    expect(
+      find.text('এশার নামাজ ও বিতর কাযা তালিকায় যোগ হয়েছে'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
+  });
+
+  testWidgets('Isha without witr; "পড়েছিলাম" hides the banner', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(setUpRepo);
+    final d = today();
+    final yesterday = d.subtract(const Duration(days: 1));
+    final prayers = PrayerRepository.instance;
+    final q = QazaRepository.instance;
+    final noon = tz.TZDateTime(appLocation, d.year, d.month, d.day, 12);
+    await tester.pumpWidget(
+      DailyIslamApp(home: NamazScreen(clock: () => noon)),
+    );
+
+    await tester.tap(find.byKey(const Key('isha-was-read')));
+    await settle(tester);
+    expect(prayers.isRead(yesterday, Waqt.isha), isTrue);
+    expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
+    expect(q.totalOwed, 0);
+
+    // Untick again, then add Isha alone (checkbox left off).
+    await tester.runAsync(() => prayers.setRead(yesterday, Waqt.isha, false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-qaza-isha-yesterday')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('qaza-isha-add')));
+    await settle(tester);
+    expect(q.owed(QazaPrayer.isha), 1);
+    expect(q.owed(QazaPrayer.witr), 0);
+    expect(find.text('এশার নামাজ কাযা তালিকায় যোগ হয়েছে'), findsOneWidget);
   });
 }

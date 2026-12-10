@@ -46,6 +46,7 @@ class NamazScreen extends StatelessWidget {
             final read = repo.readOn(now);
             final city = settings.city;
             final times = prayerTimesFor(now, city);
+            final yesterday = now.subtract(const Duration(days: 1));
             return ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppTheme.screenPadH,
@@ -89,6 +90,16 @@ class NamazScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppTheme.sectionGap),
                 _TodaySummary(read: read),
+                if (!repo.isRead(yesterday, Waqt.isha) &&
+                    nowLocal.isAfter(times.fajr) &&
+                    !qaza.wasAdded(yesterday, Waqt.isha)) ...[
+                  const SizedBox(height: 10),
+                  _MissedIshaBanner(
+                    onRead: () => repo.setRead(yesterday, Waqt.isha, true),
+                    onAdd: () =>
+                        _addQaza(context, yesterday, waqtInfo(Waqt.isha)),
+                  ),
+                ],
                 for (final info in waqts) ...[
                   const SizedBox(height: 10),
                   PrayerRow(
@@ -135,14 +146,61 @@ class NamazScreen extends StatelessWidget {
     WaqtInfo info,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    await QazaRepository.instance.addFromTracker(day, info.waqt);
+    var witr = false;
+    if (info.waqt == Waqt.isha) {
+      final answer = await _askWitr(context);
+      if (answer == null) return;
+      witr = answer;
+    }
+    await QazaRepository.instance.addFromTracker(
+      day,
+      info.waqt,
+      alsoWitr: witr,
+    );
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${info.possessive} নামাজ কাযা তালিকায় যোগ হয়েছে'),
+          content: Text(
+            witr
+                ? '${info.possessive} নামাজ ও বিতর কাযা তালিকায় যোগ হয়েছে'
+                : '${info.possessive} নামাজ কাযা তালিকায় যোগ হয়েছে',
+          ),
         ),
       );
+  }
+
+  /// Isha qaza: also add witr? Null when cancelled.
+  Future<bool?> _askWitr(BuildContext context) {
+    var witr = false;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('এশার কাযা যোগ করুন'),
+          content: CheckboxListTile(
+            key: const Key('qaza-witr-check'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: witr,
+            onChanged: (v) => setState(() => witr = v ?? false),
+            title: const Text('বিতরও কি পড়া হয়নি?'),
+            subtitle: const Text('টিক দিলে বিতরের কাযাও যোগ হবে'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('বাতিল'),
+            ),
+            FilledButton(
+              key: const Key('qaza-isha-add'),
+              onPressed: () => Navigator.of(context).pop(witr),
+              child: const Text('যোগ করুন'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -480,6 +538,72 @@ class _OtherPrayerCard extends StatelessWidget {
             builder: (_) => OtherPrayerScreen(prayer: info.prayer),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// After Fajr: yesterday's Isha was not ticked (its waqt ended at today's
+/// Fajr), so offer to add it to the qaza list.
+class _MissedIshaBanner extends StatelessWidget {
+  const _MissedIshaBanner({required this.onRead, required this.onAdd});
+
+  final VoidCallback onRead;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      key: const Key('missed-isha-banner'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 6),
+      decoration: BoxDecoration(
+        color: p.gold100,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.gold200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.nightlight_round, color: p.gold700, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'গতকালের এশা পড়া হয়নি',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: p.goldText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'গতকাল এশায় টিক দেওয়া হয়নি, আর ফজরের সময় হয়ে গেছে।',
+            style: TextStyle(fontSize: 13, color: p.textPrimary),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 4,
+            children: [
+              TextButton(
+                key: const Key('isha-was-read'),
+                onPressed: onRead,
+                child: const Text('পড়েছিলাম'),
+              ),
+              TextButton(
+                key: const Key('add-qaza-isha-yesterday'),
+                onPressed: onAdd,
+                style: TextButton.styleFrom(foregroundColor: p.gold700),
+                child: const Text('কাযা তালিকায় যোগ করুন'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
