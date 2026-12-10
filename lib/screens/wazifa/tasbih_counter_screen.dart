@@ -1,14 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/wazifa.dart';
 import '../../services/wazifa_repository.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/bangla.dart';
 import '../../utils/dates.dart';
 
-/// Full-screen tasbih counter: tap anywhere in the big area to count.
+/// Full-screen tasbih counter (design 02). Tap the circle to count.
 class TasbihCounterScreen extends StatelessWidget {
   const TasbihCounterScreen({super.key, required this.wazifaId});
 
@@ -16,19 +19,13 @@ class TasbihCounterScreen extends StatelessWidget {
 
   WazifaRepository get _repo => WazifaRepository.instance;
 
-  void _increment(BuildContext context, Wazifa w) {
+  void _increment(Wazifa w) {
     final now = today();
     final goal = w.dailyGoal(now);
     final before = w.countOn(now);
     _repo.addCount(w.id, 1);
-
     final reachedGoal = goal > 0 && before < goal && before + 1 >= goal;
-    if (reachedGoal) {
-      HapticFeedback.heavyImpact();
-      _celebrate(context);
-    } else {
-      HapticFeedback.lightImpact();
-    }
+    reachedGoal ? HapticFeedback.heavyImpact() : HapticFeedback.lightImpact();
   }
 
   void _undo(Wazifa w) {
@@ -37,48 +34,35 @@ class TasbihCounterScreen extends StatelessWidget {
     _repo.addCount(w.id, -1);
   }
 
-  void _celebrate(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppTheme.gold,
-          duration: Duration(seconds: 4),
-          content: Row(
-            children: [
-              Icon(Icons.celebration, color: Colors.black),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'মাশাআল্লাহ! আজকের লক্ষ্য পূরণ হয়েছে 🎉',
-                  style: TextStyle(color: Colors.black, fontSize: 16),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Box<Map>>(
-      valueListenable: _repo.listenable(),
-      builder: (context, _, _) {
-        final w = _repo.getById(wazifaId);
-        if (w == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: const Center(child: Text('ওজিফাটি পাওয়া যায়নি')),
-          );
-        }
-        return _CounterView(
-          wazifa: w,
-          onTap: () => _increment(context, w),
-          onUndo: () => _undo(w),
-        );
-      },
+    final p = context.palette;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: p.green900,
+        body: ValueListenableBuilder<Box<Map>>(
+          valueListenable: _repo.listenable(),
+          builder: (context, _, _) {
+            final w = _repo.getById(wazifaId);
+            if (w == null) {
+              return const SafeArea(
+                child: Center(
+                  child: Text(
+                    'ওজিফাটি পাওয়া যায়নি',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              );
+            }
+            return _CounterView(
+              wazifa: w,
+              onTap: () => _increment(w),
+              onUndo: () => _undo(w),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -96,220 +80,342 @@ class _CounterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final now = today();
+    final p = context.palette;
     final w = wazifa;
+    final now = today();
     final todayCount = w.countOn(now);
     final goal = w.dailyGoal(now);
     final goalMet = goal > 0 && todayCount >= goal;
-    final todayProgress =
-        goal == 0 ? 1.0 : (todayCount / goal).clamp(0.0, 1.0);
+    final leftToday = math.max(0, goal - todayCount);
+    final arabic = w.arabicText;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(w.name)),
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (w.arabicText != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text(
-                  w.arabicText!,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: AppTheme.arabic.copyWith(
-                    fontSize: 28,
-                    color: scheme.primary,
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _Stat(
-                      label: 'আজকের লক্ষ্য',
-                      value: bnNum(goal),
-                    ),
-                  ),
-                  Expanded(
-                    child: _Stat(
-                      label: 'আজ বাকি',
-                      value: bnNum((goal - todayCount).clamp(0, goal)),
-                    ),
-                  ),
-                  Expanded(
-                    child: _Stat(
-                      label: 'মোট',
-                      value:
-                          '${bnNum(w.totalDone)}/${bnNum(w.targetCount)}',
-                    ),
-                  ),
-                ],
-              ),
+    final String periodValue;
+    if (w.isCompleted) {
+      periodValue = 'সম্পন্ন';
+    } else if (!w.hasStarted(now)) {
+      periodValue = 'শুরু হয়নি';
+    } else if (w.isOver(now)) {
+      periodValue = 'শেষ';
+    } else {
+      periodValue = '${bn(w.daysLeft(now))} দিন বাকি';
+    }
+
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+              AppTheme.screenPadH, AppTheme.screenPadTop, AppTheme.screenPadH, 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0, constraints.maxHeight - 52),
             ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: goalMet
-                  ? Container(
-                      key: const ValueKey('done'),
-                      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: AppTheme.gold.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.gold),
-                      ),
-                      child: Row(
+            child: IntrinsicHeight(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _TopBar(
+                    title: w.name,
+                    canUndo: todayCount > 0,
+                    onUndo: onUndo,
+                  ),
+                  if (arabic != null || w.meaning != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
                         children: [
-                          const Icon(Icons.celebration, color: AppTheme.gold),
-                          const SizedBox(width: 10),
-                          Expanded(
+                          if (arabic != null)
+                            Text(
+                              arabic,
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: AppTheme.arabic.copyWith(
+                                fontSize: arabic.length > 40 ? 28 : 40,
+                                height: 1.6,
+                                color: p.goldLight,
+                              ),
+                            ),
+                          if (w.meaning != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                'অর্থ: ${w.meaning}',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: p.textOnDarkMuted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: _TapCircle(
+                      count: todayCount,
+                      goal: goal,
+                      goalMet: goalMet,
+                      onTap: onTap,
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: goalMet
+                        ? Container(
+                            key: const ValueKey('banner'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: p.gold500,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             child: Text(
                               w.isCompleted
                                   ? 'আলহামদুলিল্লাহ! পুরো ওজিফা সম্পন্ন হয়েছে'
                                   : 'মাশাআল্লাহ! আজকের লক্ষ্য পূরণ হয়েছে',
-                              style: theme.textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: p.green900,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            key: const ValueKey('hint'),
+                            'বৃত্তে ট্যাপ করুন · আজ আরও ${bnNum(leftToday)} বার',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: p.textOnDarkMuted,
                             ),
                           ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox(key: ValueKey('pending'), height: 0),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Material(
-                  color: scheme.primaryContainer.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(32),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onTap,
-                    splashColor: AppTheme.gold.withValues(alpha: 0.3),
-                    child: Center(
-                      child: _CountRing(
-                        count: todayCount,
-                        progress: todayProgress,
-                        goalMet: goalMet,
-                      ),
-                    ),
                   ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Row(
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: todayCount > 0 ? onUndo : null,
-                    icon: const Icon(Icons.undo, size: 18),
-                    label: const Text('পূর্বাবস্থা'),
-                  ),
-                  const Spacer(),
-                  Text(
-                    'যেকোনো জায়গায় চাপুন',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatBox(
+                          label: 'মোট পড়া',
+                          value:
+                              '${bnNum(w.totalDone)} / ${bnNum(w.targetCount)}',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatBox(label: 'মেয়াদ', value: periodValue),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.title,
+    required this.canUndo,
+    required this.onUndo,
+  });
 
-  final String label;
-  final String value;
+  final String title;
+  final bool canUndo;
+  final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
+    return Row(
       children: [
-        Text(label,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
+        _RoundButton(
+          icon: Icons.arrow_back,
+          tooltip: 'ফিরে যান',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        Expanded(
           child: Text(
-            value,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
           ),
+        ),
+        _RoundButton(
+          key: const Key('undo'),
+          icon: Icons.undo,
+          tooltip: 'পূর্বাবস্থা',
+          onPressed: canUndo ? onUndo : null,
         ),
       ],
     );
   }
 }
 
-class _CountRing extends StatelessWidget {
-  const _CountRing({
-    required this.count,
-    required this.progress,
-    required this.goalMet,
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
   });
 
-  final int count;
-  final double progress;
-  final bool goalMet;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = (constraints.biggest.shortestSide * 0.8).clamp(120.0, 320.0);
-        return SizedBox.square(
-          dimension: size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CircularProgressIndicator(
-                value: progress,
-                strokeWidth: 12,
-                strokeCap: StrokeCap.round,
-                color: goalMet ? AppTheme.gold : scheme.primary,
-                backgroundColor: scheme.surfaceContainerHighest,
-              ),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          bnNum(count),
-                          style: theme.textTheme.displayLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: scheme.primary,
-                          ),
-                        ),
-                      ),
-                      Text('আজ', style: theme.textTheme.titleMedium),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+    final p = context.palette;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: p.green600,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox.square(
+            dimension: AppTheme.touchTarget,
+            child: Icon(
+              icon,
+              color: onPressed == null
+                  ? Colors.white.withValues(alpha: 0.35)
+                  : Colors.white,
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+class _TapCircle extends StatelessWidget {
+  const _TapCircle({
+    required this.count,
+    required this.goal,
+    required this.goalMet,
+    required this.onTap,
+  });
+
+  final int count;
+  final int goal;
+  final bool goalMet;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final progress = goal == 0 ? 1.0 : (count / goal).clamp(0.0, 1.0);
+    final size = math.min(280.0, MediaQuery.sizeOf(context).width - 36);
+
+    return Semantics(
+      button: true,
+      label: 'গণনা করতে ট্যাপ করুন',
+      child: SizedBox.square(
+        dimension: size,
+        child: Material(
+          key: const Key('tasbih-circle'),
+          color: p.green800,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            splashColor: p.gold500.withValues(alpha: 0.25),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 12,
+                    strokeCap: StrokeCap.round,
+                    color: p.gold500,
+                    backgroundColor: p.greenTrack,
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              bnNum(count),
+                              style: const TextStyle(
+                                fontSize: 72,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'আজকের লক্ষ্য ${bnNum(goal)}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: p.textOnDarkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatBox extends StatelessWidget {
+  const _StatBox({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+      decoration: BoxDecoration(
+        color: p.green800,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(fontSize: 13, color: p.textOnDarkMuted)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -58,3 +58,18 @@ int? parseBnInt(String input) =>
 /// `১০ ডিসেম্বর ২০২৬`
 String bnDate(DateTime date) =>
     '${bn(date.day)} ${bnMonths[date.month - 1]} ${bn(date.year)}';
+
+/// Weekday names indexed by `DateTime.weekday - 1` (Monday first).
+const List<String> bnWeekdays = [
+  'সোমবার',
+  'মঙ্গলবার',
+  'বুধবার',
+  'বৃহস্পতিবার',
+  'শুক্রবার',
+  'শনিবার',
+  'রবিবার',
+];
+
+/// `বুধবার, ১০ ডিসেম্বর ২০২৬`
+String bnDateWithWeekday(DateTime date) =>
+    '${bnWeekdays[date.weekday - 1]}, ${bnDate(date)}';

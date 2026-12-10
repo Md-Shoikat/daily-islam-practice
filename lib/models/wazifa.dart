@@ -54,19 +54,37 @@ class Wazifa {
     return daysBetween(day, endDate) + 1;
   }
 
+  /// Sum of counts on days strictly before [day].
+  int doneBefore(DateTime day) {
+    final key = dateKey(day);
+    var sum = 0;
+    dailyCounts.forEach((k, v) {
+      if (k.compareTo(key) < 0) sum += v; // yyyy-MM-dd sorts chronologically
+    });
+    return sum;
+  }
+
   /// How many recitations are needed on [day] to finish on time:
   /// what was still remaining at the start of [day] ÷ days left, rounded up.
   ///
-  /// Today's own count is excluded from the calculation so the goal stays
-  /// fixed for the whole day instead of shrinking with every tap.
+  /// Only days before [day] count, so the goal stays fixed for the whole day
+  /// instead of shrinking with every tap, and past days can be evaluated
+  /// as they were on that day (for the calendar).
   int dailyGoal(DateTime day) {
-    final doneBeforeDay = totalDone - countOn(day);
     final remainingAtDayStart =
-        (targetCount - doneBeforeDay).clamp(0, targetCount);
+        (targetCount - doneBefore(day)).clamp(0, targetCount);
     final days = daysLeft(day);
     if (days <= 0) return remainingAtDayStart;
     return (remainingAtDayStart / days).ceil();
   }
+
+  /// Whether this wazifa had a goal to meet on [day]: within its period and
+  /// not already finished before that day.
+  bool isActiveOn(DateTime day) =>
+      hasStarted(day) && !isOver(day) && dailyGoal(day) > 0;
+
+  /// Whether the daily goal for [day] was met.
+  bool metGoalOn(DateTime day) => countOn(day) >= dailyGoal(day);
 
   Wazifa copyWith({
     String? name,

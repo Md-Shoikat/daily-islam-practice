@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/wazifa.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import '../utils/bangla.dart';
 import '../utils/dates.dart';
 
 enum _CardAction { edit, delete }
 
-/// Summary card for one wazifa on the list screen.
+/// Wazifa card on the home screen (design 01).
 class WazifaCard extends StatelessWidget {
   const WazifaCard({
     super.key,
@@ -24,106 +25,84 @@ class WazifaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final now = today();
+    final p = context.palette;
     final w = wazifa;
-    final todayCount = w.countOn(now);
-    final goal = w.dailyGoal(now);
-    final daysLeft = w.daysLeft(now);
+    final muted = TextStyle(fontSize: 13, color: p.textMuted);
 
-    return Card(
+    return Material(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        side: BorderSide(color: p.border),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 4, 16),
+          padding: const EdgeInsets.fromLTRB(16, 6, 4, 14),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       w.name,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: p.heading,
+                      ),
                     ),
                   ),
-                  PopupMenuButton<_CardAction>(
-                    tooltip: 'আরও',
-                    onSelected: (a) =>
-                        a == _CardAction.edit ? onEdit() : onDelete(),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: _CardAction.edit,
-                        child: ListTile(
-                          leading: Icon(Icons.edit),
-                          title: Text('সম্পাদনা'),
+                  if (w.arabicText != null)
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          w.arabicText!,
+                          textDirection: TextDirection.rtl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.arabic.copyWith(
+                            fontSize: 20,
+                            color: p.gold700,
+                          ),
                         ),
                       ),
-                      PopupMenuItem(
-                        value: _CardAction.delete,
-                        child: ListTile(
-                          leading: Icon(Icons.delete_outline),
-                          title: Text('মুছে ফেলুন'),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  _menu(p),
                 ],
               ),
-              if (w.arabicText != null)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: Text(
-                      w.arabicText!,
-                      textDirection: TextDirection.rtl,
-                      style: AppTheme.arabic.copyWith(
-                        fontSize: 20,
-                        color: scheme.primary,
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: w.progress,
+                        minHeight: 8,
+                        color: p.green700,
+                        backgroundColor: p.trackLight,
                       ),
                     ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12, top: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                    const SizedBox(height: 9),
                     Row(
                       children: [
                         Text(
                           '${bnNum(w.totalDone)} / ${bnNum(w.targetCount)}',
-                          style: theme.textTheme.titleMedium,
+                          style: muted,
                         ),
                         const Spacer(),
-                        Text(
-                          '${bn((w.progress * 100).floor())}%',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(color: scheme.primary),
-                        ),
+                        Text(_periodText(w), style: muted),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: w.progress,
-                        minHeight: 10,
-                        color: scheme.primary,
-                        backgroundColor: scheme.surfaceContainerHighest,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _StatusLine(
-                      wazifa: w,
-                      todayCount: todayCount,
-                      goal: goal,
-                      daysLeft: daysLeft,
-                    ),
+                    const SizedBox(height: 9),
+                    _TodayChip(wazifa: w),
                   ],
                 ),
               ),
@@ -133,102 +112,80 @@ class WazifaCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({
-    required this.wazifa,
-    required this.todayCount,
-    required this.goal,
-    required this.daysLeft,
-  });
-
-  final Wazifa wazifa;
-  final int todayCount;
-  final int goal;
-  final int daysLeft;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final now = today();
-
-    if (wazifa.isCompleted) {
-      return _chip(context, Icons.verified, 'আলহামদুলিল্লাহ! সম্পন্ন হয়েছে',
-          AppTheme.gold);
-    }
-
-    final goalMet = goal > 0 && todayCount >= goal;
-    final String daysText;
-    if (!wazifa.hasStarted(now)) {
-      daysText = 'শুরু হবে ${bnDate(wazifa.startDate)}';
-    } else if (wazifa.isOver(now)) {
-      daysText = 'সময় শেষ · বাকি ${bnNum(wazifa.remaining)} বার';
-    } else {
-      daysText = 'বাকি ${bn(daysLeft)} দিন';
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.schedule, size: 18, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Text(daysText, style: theme.textTheme.bodyMedium),
-          ],
+  Widget _menu(AppPalette p) {
+    return PopupMenuButton<_CardAction>(
+      tooltip: 'আরও',
+      icon: Icon(Icons.more_vert, color: p.textMuted),
+      onSelected: (a) => a == _CardAction.edit ? onEdit() : onDelete(),
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          value: _CardAction.edit,
+          child: ListTile(leading: Icon(Icons.edit), title: Text('সম্পাদনা')),
         ),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: goalMet
-                ? AppTheme.gold.withValues(alpha: 0.18)
-                : scheme.primaryContainer.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'আজ পড়তে হবে: ${bnNum(goal)} বার',
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (goalMet)
-                const Padding(
-                  padding: EdgeInsets.only(right: 6),
-                  child: Icon(Icons.check_circle, size: 18, color: AppTheme.gold),
-                ),
-              Text(
-                'আজ পড়েছেন: ${bnNum(todayCount)}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
+        PopupMenuItem(
+          value: _CardAction.delete,
+          child: ListTile(
+            leading: Icon(Icons.delete_outline),
+            title: Text('মুছে ফেলুন'),
           ),
         ),
       ],
     );
   }
 
-  Widget _chip(BuildContext context, IconData icon, String text, Color color) {
-    return Row(
-      children: [
-        Icon(icon, color: color),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
+  static String _periodText(Wazifa w) {
+    final now = today();
+    if (w.isCompleted) return 'সম্পন্ন';
+    if (!w.hasStarted(now)) return 'শুরু ${bnDate(w.startDate)}';
+    if (w.isOver(now)) return 'সময় শেষ';
+    return '${bn(w.daysLeft(now))} দিন বাকি';
+  }
+}
+
+class _TodayChip extends StatelessWidget {
+  const _TodayChip({required this.wazifa});
+
+  final Wazifa wazifa;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final w = wazifa;
+    final now = today();
+    final todayCount = w.countOn(now);
+    final goal = w.dailyGoal(now);
+    final complete = w.isCompleted || (w.isActiveOn(now) && todayCount >= goal);
+
+    final String left;
+    if (w.isCompleted) {
+      left = 'আলহামদুলিল্লাহ! পুরো ওজিফা সম্পন্ন';
+    } else if (!w.hasStarted(now)) {
+      left = 'প্রতিদিন পড়তে হবে ${bnNum(goal)} বার';
+    } else if (w.isOver(now)) {
+      left = 'বাকি ছিল ${bnNum(w.remaining)} বার';
+    } else {
+      left = 'আজ পড়তে হবে ${bnNum(goal)} বার';
+    }
+
+    final strong = const TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+      decoration: BoxDecoration(
+        color: complete ? p.mint100 : p.gold100,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(left, style: strong.copyWith(color: p.textPrimary)),
           ),
-        ),
-      ],
+          Text(
+            complete ? 'সম্পূর্ণ ✓' : 'পড়েছেন ${bnNum(todayCount)}',
+            style: strong.copyWith(color: complete ? p.onMint : p.gold700),
+          ),
+        ],
+      ),
     );
   }
 }

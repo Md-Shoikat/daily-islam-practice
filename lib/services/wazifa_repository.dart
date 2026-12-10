@@ -27,6 +27,13 @@ class WazifaRepository {
     return _instance = WazifaRepository._(box);
   }
 
+  /// Opens an in-memory box (nothing written to disk). For tests only.
+  @visibleForTesting
+  static Future<WazifaRepository> initInMemory() async {
+    final box = await Hive.openBox<Map>(boxName, bytes: Uint8List(0));
+    return _instance = WazifaRepository._(box);
+  }
+
   final Box<Map> _box;
 
   /// Notifies whenever any wazifa changes. Use with [ValueListenableBuilder].

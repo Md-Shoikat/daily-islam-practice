@@ -42,12 +42,13 @@ lib/
   services/              Storage (WazifaRepository, a Hive box of maps)
   screens/               Full screens; feature subfolders (screens/wazifa/)
   widgets/               Reusable widgets and dialogs
-  theme/app_theme.dart   Colours, fonts, ThemeData
+  theme/app_palette.dart Design tokens (AppPalette ThemeExtension, light + dark)
+  theme/app_theme.dart   ThemeData, fonts, layout constants (padding, radius)
   utils/bangla.dart      Bangla digits/number/date formatting and parsing
   utils/dates.dart       Date-only helpers and the yyyy-MM-dd storage key
   utils/validators.dart  Form validators (pure, unit-tested)
 assets/fonts/            Bundled fonts + their OFL licenses
-test/                    Unit tests (model logic, Bangla helpers)
+test/                    Unit + widget tests; test/helpers/ has an in-memory repo
 ```
 
 ## Packages
@@ -75,13 +76,25 @@ test/                    Unit tests (model logic, Bangla helpers)
   `parseBnInt()` so both Bangla and ASCII digits are accepted.
 - Fonts: `HindSiliguri` is the app-wide font (set in the theme). For Arabic use
   `AppTheme.arabic` (Amiri) with `textDirection: TextDirection.rtl`.
-- Theme colours: `AppTheme.deepGreen` (primary) and `AppTheme.gold` (accent).
-  Use `Theme.of(context).colorScheme` elsewhere so dark mode works.
+- Colours: use `context.palette` (tokens named after `docs/design-spec.md`,
+  e.g. `green900`, `gold500`, `textMuted`). Never hard-code hex values in
+  screens. Dark mode = `AppPalette.dark`, derived from the same hues: hero
+  green surfaces stay, light surfaces go deep green-black, text/accents swap
+  to light variants. Use `heading` (not `green900`) for heading text so it
+  stays readable in dark mode.
+- Layout: `AppTheme.screenPadH` (18), `screenPadTop` (28), `sectionGap` (14),
+  `cardRadius` (18), `touchTarget` (44). Main tabs have no AppBar; they draw
+  their own header. Bottom nav is the custom `widgets/app_bottom_nav.dart`.
+- Daily goals: use `Wazifa.isActiveOn(day)` / `metGoalOn(day)`; they work for
+  past days too (only counts before `day` are used).
 - Dates: use `today()` / `dateOnly()` (UTC midnight) for day arithmetic and
   `dateKey()` for storage keys. Never compare `DateTime.now()` directly.
 - Hive values come back as `Map<dynamic, dynamic>`: cast each field in
   `fromMap`. Keep models immutable; update with `copyWith` and `save`.
 - UI listens to storage with `ValueListenableBuilder(valueListenable:
   repo.listenable())`; no state-management package.
+- Widget tests that need storage: `await tester.runAsync(setUpRepo)` from
+  `test/helpers/test_app.dart` (in-memory Hive box), and pump
+  `DailyIslamApp(home: ...)`.
 - Before committing: `flutter analyze` must report no issues, `flutter test`
   must pass, and `flutter build apk --debug` must succeed.

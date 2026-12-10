@@ -55,6 +55,16 @@ void main() {
       expect(after, before);
     });
 
+    test('goal for a past day ignores counts from later days', () {
+      final w = make(counts: {'2026-12-01': 334, '2026-12-02': 9666});
+      final dec1 = DateTime.utc(2026, 12, 1);
+      expect(w.dailyGoal(dec1), 334);
+      expect(w.metGoalOn(dec1), isTrue);
+      expect(w.isActiveOn(dec1), isTrue);
+      // Finished before Dec 3 → no goal that day.
+      expect(w.isActiveOn(DateTime.utc(2026, 12, 3)), isFalse);
+    });
+
     test('map round-trip keeps all fields', () {
       final w = make(counts: {'2026-12-01': 12});
       final copy = Wazifa.fromMap(Map<dynamic, dynamic>.of(w.toMap()));

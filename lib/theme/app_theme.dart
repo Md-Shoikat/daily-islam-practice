@@ -1,75 +1,119 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Islamic-feeling Material 3 theme: deep green with a gold accent.
+import 'app_palette.dart';
+
+/// Material 3 theme built from the design tokens in [AppPalette].
 class AppTheme {
   AppTheme._();
 
-  static const Color deepGreen = Color(0xFF0B5D3B);
-  static const Color gold = Color(0xFFC9A227);
-
   static const String banglaFont = 'HindSiliguri';
   static const String arabicFont = 'Amiri';
+
+  /// Layout constants from the design spec.
+  static const double screenPadH = 18;
+  static const double screenPadTop = 28;
+  static const double sectionGap = 14;
+  static const double cardRadius = 18;
+  static const double touchTarget = 44;
 
   /// Style for Arabic text. Combine with `copyWith` for size/colour.
   static const TextStyle arabic = TextStyle(
     fontFamily: arabicFont,
     fontSize: 24,
-    height: 1.8,
+    height: 1.7,
   );
 
-  static ThemeData light() => _build(Brightness.light);
+  static ThemeData light() => _build(Brightness.light, AppPalette.light);
 
-  static ThemeData dark() => _build(Brightness.dark);
+  static ThemeData dark() => _build(Brightness.dark, AppPalette.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  static ThemeData _build(Brightness brightness, AppPalette p) {
     final isDark = brightness == Brightness.dark;
-    var scheme = ColorScheme.fromSeed(
-      seedColor: deepGreen,
+    final scheme = ColorScheme.fromSeed(
+      seedColor: p.green900,
       brightness: brightness,
-    );
-    scheme = scheme.copyWith(
-      primary: isDark ? scheme.primary : deepGreen,
-      onPrimary: isDark ? scheme.onPrimary : Colors.white,
-      secondary: gold,
-      onSecondary: Colors.black,
-      tertiary: gold,
-      onTertiary: Colors.black,
+    ).copyWith(
+      primary: isDark ? p.onMint : p.green900,
+      onPrimary: isDark ? p.green900 : Colors.white,
+      secondary: p.gold500,
+      onSecondary: p.green900,
+      tertiary: p.gold500,
+      onTertiary: p.green900,
+      surface: p.surface,
+      onSurface: p.textPrimary,
+      onSurfaceVariant: p.textMuted,
+      outline: p.borderStrong,
+      outlineVariant: p.border,
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
       fontFamily: banglaFont,
-      scaffoldBackgroundColor:
-          isDark ? scheme.surface : const Color(0xFFF7F5EE),
+      scaffoldBackgroundColor: p.bg,
+      extensions: [p],
       appBarTheme: AppBarTheme(
-        centerTitle: true,
-        backgroundColor: isDark ? scheme.surfaceContainer : deepGreen,
-        foregroundColor: isDark ? scheme.onSurface : Colors.white,
+        centerTitle: false,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: p.bg,
+        foregroundColor: p.heading,
         titleTextStyle: TextStyle(
           fontFamily: banglaFont,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: isDark ? scheme.onSurface : Colors.white,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: p.heading,
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+        margin: EdgeInsets.zero,
+        color: p.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: gold.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: BorderSide(color: p.border),
         ),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: gold,
-        foregroundColor: Colors.black,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: p.green900,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(touchTarget, touchTarget),
+          textStyle: const TextStyle(
+            fontFamily: banglaFont,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: gold.withValues(alpha: isDark ? 0.35 : 0.45),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.heading,
+          side: BorderSide(color: p.borderStrong),
+          minimumSize: const Size(touchTarget, touchTarget),
+        ),
       ),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: p.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: p.borderStrong),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: p.borderStrong),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: p.border, space: 1),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? p.green700 : null,
+        ),
       ),
     );
   }

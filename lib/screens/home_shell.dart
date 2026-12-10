@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/app_bottom_nav.dart';
 import 'coming_soon_screen.dart';
 import 'wazifa/wazifa_list_screen.dart';
 
@@ -21,35 +22,37 @@ class _HomeShellState extends State<HomeShell> {
     ComingSoonScreen(title: 'দোয়া', icon: Icons.menu_book),
   ];
 
+  static const _items = <AppNavItem>[
+    AppNavItem(
+      label: 'ওজিফা',
+      icon: Icons.auto_awesome_outlined,
+      activeIcon: Icons.auto_awesome,
+    ),
+    AppNavItem(
+      label: 'ক্যালেন্ডার',
+      icon: Icons.calendar_month_outlined,
+      activeIcon: Icons.calendar_month,
+    ),
+    AppNavItem(
+      label: 'নামাজ',
+      icon: Icons.mosque_outlined,
+      activeIcon: Icons.mosque,
+    ),
+    AppNavItem(
+      label: 'দোয়া',
+      icon: Icons.menu_book_outlined,
+      activeIcon: Icons.menu_book,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome),
-            label: 'ওজিফা',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'ক্যালেন্ডার',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.mosque_outlined),
-            selectedIcon: Icon(Icons.mosque),
-            label: 'নামাজ',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'দোয়া',
-          ),
-        ],
+      bottomNavigationBar: AppBottomNav(
+        items: _items,
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
       ),
     );
   }
