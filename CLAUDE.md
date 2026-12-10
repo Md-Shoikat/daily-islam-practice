@@ -46,10 +46,15 @@ test/                    Unit tests (model logic, Bangla helpers)
   separately for `HapticFeedback`.
 - `hive_ce`, `hive_ce_flutter` — local storage. Data is stored as plain maps
   (`Box<Map>`), so there are **no type adapters and no code generation**.
+- `flutter_localizations` (SDK) — Bangla for built-in widgets (date picker,
+  dialogs). The app locale is fixed to `bn_BD`. In `MaterialApp` use
+  `GlobalMaterialLocalizations.delegates` from **material_ui** (it includes the
+  Cupertino and Widgets delegates). Don't use the same-named classes from
+  `flutter_localizations`: they belong to the framework's old Material and
+  don't match material_ui's widgets.
 - `cupertino_icons`, `flutter_lints` (from the template).
 
-**Ask the user before adding any other package.** (Even SDK packages such as
-`flutter_localizations`/`intl` have not been approved yet.)
+**Ask the user before adding any other package** (including `intl`).
 
 ## Conventions
 

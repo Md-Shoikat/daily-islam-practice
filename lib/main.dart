@@ -13,7 +13,10 @@ Future<void> main() async {
 }
 
 class DailyIslamApp extends StatelessWidget {
-  const DailyIslamApp({super.key});
+  const DailyIslamApp({super.key, this.home = const HomeShell()});
+
+  /// Overridable so widget tests can run without Hive.
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,13 @@ class DailyIslamApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const HomeShell(),
+      // Bangla for built-in widgets (date picker, dialogs, tooltips).
+      // material_ui's delegates (Material + Cupertino + Widgets), not the
+      // flutter_localizations copies, so they match material_ui's widgets.
+      locale: const Locale('bn', 'BD'),
+      supportedLocales: const [Locale('bn', 'BD')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: home,
     );
   }
 }
