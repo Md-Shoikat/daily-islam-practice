@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/app_bottom_nav.dart';
+import 'calendar/calendar_screen.dart';
 import 'coming_soon_screen.dart';
 import 'wazifa/wazifa_list_screen.dart';
 
@@ -17,7 +18,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _tabs = <Widget>[
     WazifaListScreen(),
-    ComingSoonScreen(title: 'ক্যালেন্ডার', icon: Icons.calendar_month),
+    CalendarScreen(),
     ComingSoonScreen(title: 'নামাজ', icon: Icons.mosque),
     ComingSoonScreen(title: 'দোয়া', icon: Icons.menu_book),
   ];

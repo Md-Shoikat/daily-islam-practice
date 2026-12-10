@@ -9,9 +9,18 @@ internet, no login, no analytics.
 | Tab (bottom nav) | Status |
 |---|---|
 | ওজিফা — Wazifa tracker + tasbih counter | Built |
-| ক্যালেন্ডার — calendar of daily counts | Placeholder ("শীঘ্রই আসছে") |
+| ক্যালেন্ডার — month grid of daily wazifa completion | Built |
 | নামাজ — prayer tracking | Placeholder |
 | দোয়া — duas | Placeholder |
+
+### Calendar rules (`lib/services/calendar_stats.dart`)
+- Week starts Saturday. Filter chips: "সব ওজিফা" or one wazifa.
+- complete = every wazifa active that day met its goal; partial = something
+  read but not all goals met; not read = goals but nothing read; days with
+  no active wazifa and future days are plain.
+- "এই মাসে সম্পূর্ণ" is always the current month (complete days / days so
+  far). "টানা পড়ছেন" = consecutive complete days ending today; if today
+  isn't complete yet it counts from yesterday.
 
 ### Wazifa rules
 - A wazifa has a name, optional Arabic text, optional meaning (অর্থ), a target count, a period in days
@@ -40,7 +49,7 @@ lib/
   main.dart              Hive init + MaterialApp (light/dark, ThemeMode.system)
   models/                Plain Dart data classes with toMap/fromMap
   services/              Storage (WazifaRepository, a Hive box of maps)
-  screens/               Full screens; feature subfolders (screens/wazifa/)
+  screens/               Full screens; feature subfolders (wazifa/, calendar/)
   widgets/               Reusable widgets and dialogs
   theme/app_palette.dart Design tokens (AppPalette ThemeExtension, light + dark)
   theme/app_theme.dart   ThemeData, fonts, layout constants (padding, radius)
