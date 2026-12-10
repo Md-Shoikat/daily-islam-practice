@@ -49,6 +49,16 @@ internet, no login, no analytics.
   target, no further counting), a reset button, and the rakat total out of
   ৭৫. Counts live in the screen state only (not saved). Qaza guides use the fard /
   witr rules with the qaza niyyat.
+- Qaza tracker (`QazaTracker`, on the কাযা detail screen; box `qaza`,
+  `QazaRepository`): owed per ফজর/যোহর/আসর/মাগরিব/এশা/বিতর (tap to edit),
+  "+১ আদায় করলাম" with undo in the SnackBar, total remaining + progress
+  (made up / (made up + remaining)), optional daily goal, history per day
+  (`day.<yyyy-MM-dd>`). "হিসাব করুন" adds `estimateMissedDays` (year = 365,
+  month = 30 days) to every prayer.
+- Daily tracker: a waqt not ticked after its end time shows "কাযা তালিকায়
+  যোগ করুন" (adds 1 owed, once per waqt and day; then "কাযা তালিকায় আছে").
+  Isha ends at next Fajr, i.e. the next day, so it is never offered.
+  `NamazScreen(clock:)` lets tests set the time.
 
 ### Duas
 - All dua text is in `lib/data/duas.dart` only (id, name, arabic,
@@ -131,7 +141,7 @@ lib/
   main.dart              Hive init + MaterialApp (light/dark, ThemeMode.system)
   data/                  Religious content as const Dart data (single source)
   models/                Plain Dart data classes with toMap/fromMap
-  services/              Storage (Wazifa/Prayer/SettingsRepository), pure logic
+  services/              Storage (Wazifa/Prayer/Settings/QazaRepository), pure logic
                          (CalendarStats, prayer_times_service), plugins
                          (AudioService, AlarmScheduler)
   screens/               Full screens; feature subfolders (wazifa/, calendar/, namaz/, dua/)

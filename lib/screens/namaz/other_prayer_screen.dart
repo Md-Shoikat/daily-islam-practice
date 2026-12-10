@@ -12,6 +12,7 @@ import '../../widgets/audio_play_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/recitation_view.dart';
 import 'namaz_steps_screen.dart';
+import 'qaza_tracker.dart';
 
 /// Detail of one prayer from "অন্যান্য নামাজ": time, rakat, rules, makruh
 /// warning, dua, and the way into its step guide.
@@ -43,7 +44,7 @@ class OtherPrayerScreen extends StatelessWidget {
             ],
             const SizedBox(height: AppTheme.sectionGap),
             if (prayer == OtherPrayer.qaza)
-              const _QazaGuides()
+              const QazaTracker()
             else if (prayer == OtherPrayer.tahajjud)
               const _TahajjudCard()
             else
@@ -330,45 +331,6 @@ class _StartGuide extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Qaza: one guide per fard prayer and the witr.
-class _QazaGuides extends StatelessWidget {
-  const _QazaGuides();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return InfoCard(
-      icon: Icons.directions_walk,
-      title: 'ধাপে ধাপে কাযা নামাজ',
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final q in qazaPrayers)
-            ActionChip(
-              key: Key('qaza-guide-${q.prayer.name}'),
-              label: Text('${q.name} · ${bn(q.part.count)} রাকাত'),
-              labelStyle: TextStyle(color: p.heading),
-              onPressed: () => openQazaGuide(context, q.prayer),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-void openQazaGuide(BuildContext context, QazaPrayer prayer) {
-  final q = qazaInfo(prayer);
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => NamazStepsScreen(
-        title: '${q.possessive} কাযা · ${bn(q.part.count)} রাকাত',
-        steps: qazaSteps(prayer),
-      ),
-    ),
-  );
 }
 
 /// Tahajjud: pick the rakats, start the guide, optional alarm before Fajr.

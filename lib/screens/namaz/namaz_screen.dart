@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../data/namaz_content.dart';
 import '../../services/prayer_repository.dart';
+import '../../services/qaza_repository.dart';
 import '../../services/prayer_times_service.dart';
 import '../../services/settings_repository.dart';
 import '../../theme/app_palette.dart';
@@ -17,13 +19,17 @@ import 'waqt_detail_screen.dart';
 
 /// নামাজ tab (design 04): today's 5 prayers and this week's summary.
 class NamazScreen extends StatelessWidget {
-  const NamazScreen({super.key});
+  const NamazScreen({super.key, this.clock = DateTime.now});
+
+  /// Current time (tests set it to check the "কাযা" offer).
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final repo = PrayerRepository.instance;
     final settings = SettingsRepository.instance;
+    final qaza = QazaRepository.instance;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -31,9 +37,12 @@ class NamazScreen extends StatelessWidget {
           listenable: Listenable.merge([
             repo.listenable(),
             settings.listenable(),
+            qaza.listenable(),
           ]),
           builder: (context, _) {
-            final now = today();
+            final clockNow = clock();
+            final now = dateOnly(clockNow);
+            final nowLocal = tz.TZDateTime.from(clockNow, appLocation);
             final read = repo.readOn(now);
             final city = settings.city;
             final times = prayerTimesFor(now, city);
@@ -87,6 +96,11 @@ class NamazScreen extends StatelessWidget {
                     read: read.contains(info.waqt),
                     timeText: bnTime(times.startOf(info.waqt)),
                     alarmOn: settings.alarmFor(info.waqt).enabled,
+                    missed:
+                        !read.contains(info.waqt) &&
+                        nowLocal.isAfter(times.endOf(info.waqt)),
+                    qazaAdded: qaza.wasAdded(now, info.waqt),
+                    onAddQaza: () => _addQaza(context, now, info),
                     onBell: () => toggleWaqtAlarm(context, info.waqt),
                     onToggle: () {
                       HapticFeedback.selectionClick();
@@ -113,6 +127,22 @@ class NamazScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _addQaza(
+    BuildContext context,
+    DateTime day,
+    WaqtInfo info,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await QazaRepository.instance.addFromTracker(day, info.waqt);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${info.possessive} নামাজ কাযা তালিকায় যোগ হয়েছে'),
+        ),
+      );
   }
 }
 
@@ -179,6 +209,9 @@ class PrayerRow extends StatelessWidget {
     this.timeText,
     this.alarmOn = false,
     this.onBell,
+    this.missed = false,
+    this.qazaAdded = false,
+    this.onAddQaza,
   });
 
   final WaqtInfo info;
@@ -190,6 +223,11 @@ class PrayerRow extends StatelessWidget {
   final String? timeText;
   final bool alarmOn;
   final VoidCallback? onBell;
+
+  /// Not ticked and the waqt has ended: offer "কাযা তালিকায় যোগ করুন".
+  final bool missed;
+  final bool qazaAdded;
+  final VoidCallback? onAddQaza;
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +270,23 @@ class PrayerRow extends StatelessWidget {
                       timeText == null ? status : '$timeText · $status',
                       style: TextStyle(fontSize: 13, color: p.textMuted),
                     ),
+                    if (missed && qazaAdded)
+                      Text(
+                        'কাযা তালিকায় আছে',
+                        key: Key('qaza-added-${info.waqt.name}'),
+                        style: TextStyle(fontSize: 13, color: p.gold700),
+                      )
+                    else if (missed && onAddQaza != null)
+                      TextButton(
+                        key: Key('add-qaza-${info.waqt.name}'),
+                        onPressed: onAddQaza,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 36),
+                          foregroundColor: p.gold700,
+                        ),
+                        child: const Text('কাযা তালিকায় যোগ করুন'),
+                      ),
                   ],
                 ),
               ),
