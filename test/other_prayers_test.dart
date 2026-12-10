@@ -2,12 +2,15 @@ import 'package:daily_islam_practice/data/namaz_content.dart';
 import 'package:daily_islam_practice/main.dart';
 import 'package:daily_islam_practice/screens/namaz/namaz_screen.dart';
 import 'package:daily_islam_practice/screens/namaz/namaz_steps_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/test_app.dart';
 
 void main() {
+  tasbihCounterTests();
+
   group('content', () {
     test('five other prayers in order', () {
       expect(otherPrayers.map((o) => o.name), [
@@ -143,5 +146,67 @@ void main() {
     final last = find.byKey(const Key('next-step'));
     expect(find.text('পরের ধাপ'), findsOneWidget);
     expect(last, findsOneWidget);
+  });
+}
+
+void tasbihCounterTests() {
+  testWidgets('salatut tasbih: count per position, vibrate, rakat total', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(setUpRepo);
+    final haptics = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate' && call.arguments == null) {
+          haptics.add('vibrate');
+        }
+        return null;
+      },
+    );
+    final steps = otherPrayerSteps(OtherPrayer.tasbih);
+    final first = steps.indexWhere((s) => s.tasbihTarget == 15);
+    final second = steps.indexWhere((s) => s.tasbihTarget == 10);
+    await tester.pumpWidget(
+      DailyIslamApp(
+        home: NamazStepsScreen(
+          title: 'সালাতুত তাসবীহ · ৪ রাকাত',
+          steps: steps,
+          initialStep: first,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('০ / ১৫ বার'), findsOneWidget);
+    expect(find.text('এই রাকাতে মোট: ০ / ৭৫'), findsOneWidget);
+
+    final counter = find.byKey(const Key('tasbih-step-counter'));
+    for (var i = 0; i < 16; i++) {
+      await tester.tap(counter);
+      await tester.pump();
+    }
+    expect(find.text('১৫ / ১৫ বার'), findsOneWidget);
+    expect(find.text('এই রাকাতে মোট: ১৫ / ৭৫'), findsOneWidget);
+    expect(haptics, ['vibrate']);
+
+    // Next position starts again from 0; the rakat total carries on.
+    for (var i = first; i < second; i++) {
+      await tester.tap(find.byKey(const Key('next-step')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('০ / ১০ বার'), findsOneWidget);
+    await tester.tap(counter);
+    await tester.tap(counter);
+    await tester.pump();
+    expect(find.text('২ / ১০ বার'), findsOneWidget);
+    expect(find.text('এই রাকাতে মোট: ১৭ / ৭৫'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tasbih-step-reset')));
+    await tester.pump();
+    expect(find.text('০ / ১০ বার'), findsOneWidget);
+    expect(find.text('এই রাকাতে মোট: ১৫ / ৭৫'), findsOneWidget);
   });
 }

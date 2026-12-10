@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/namaz_content.dart';
@@ -90,8 +91,39 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
     }
   }
 
+  /// Salatut Tasbih: count per position (step index). Each position has
+  /// its own counter, so it starts again from 0 at the next position.
+  final Map<int, int> _tasbih = {};
+
+  void _countTasbih(int i) {
+    final target = _steps[i].tasbihTarget!;
+    final now = _tasbih[i] ?? 0;
+    if (now >= target) return;
+    setState(() => _tasbih[i] = now + 1);
+    if (now + 1 == target) {
+      HapticFeedback.vibrate();
+    } else {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  int _rakatTasbih(int rakat) {
+    var sum = 0;
+    for (var i = 0; i < _total; i++) {
+      if (_steps[i].rakat == rakat) sum += _tasbih[i] ?? 0;
+    }
+    return sum;
+  }
+
+  int _rakatTasbihTarget(int rakat) => _steps
+      .where((s) => s.rakat == rakat)
+      .fold(0, (t, s) => t + (s.tasbihTarget ?? 0));
+
   void _nextSet() {
-    setState(() => _set++);
+    setState(() {
+      _set++;
+      _tasbih.clear();
+    });
     _pages.jumpToPage(0);
   }
 
@@ -205,7 +237,19 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                     vertical: 4,
                   ),
                   children: [
-                    StepCard(step: _steps[i]),
+                    StepCard(
+                      step: _steps[i],
+                      counter: _steps[i].tasbihTarget == null
+                          ? null
+                          : TasbihStepCounter(
+                              count: _tasbih[i] ?? 0,
+                              target: _steps[i].tasbihTarget!,
+                              rakatCount: _rakatTasbih(_steps[i].rakat),
+                              rakatTarget: _rakatTasbihTarget(_steps[i].rakat),
+                              onTap: () => _countTasbih(i),
+                              onReset: () => setState(() => _tasbih[i] = 0),
+                            ),
+                    ),
                     if (i < _total - 1) ...[
                       const SizedBox(height: 10),
                       _NextPreview(
@@ -333,9 +377,12 @@ class _StepChip extends StatelessWidget {
 
 /// Step card: posture chip, title, Arabic, pronunciation, meaning, note.
 class StepCard extends StatelessWidget {
-  const StepCard({super.key, required this.step});
+  const StepCard({super.key, required this.step, this.counter});
 
   final NamazStep step;
+
+  /// Salatut Tasbih counter, shown right under the title.
+  final Widget? counter;
 
   @override
   Widget build(BuildContext context) {
@@ -407,6 +454,7 @@ class StepCard extends StatelessWidget {
               ),
             ),
           ],
+          if (counter != null) ...[const SizedBox(height: 14), counter!],
           for (final r in step.recitations) ...[
             const SizedBox(height: 14),
             RecitationView(recitation: r),
@@ -474,6 +522,121 @@ class _NextPreview extends StatelessWidget {
             Icon(Icons.arrow_forward, size: 18, color: p.textMuted),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Small Salatut Tasbih counter for one position: tap to count up to
+/// [target] (vibrates there), with the rakat's running total out of 75.
+class TasbihStepCounter extends StatelessWidget {
+  const TasbihStepCounter({
+    super.key,
+    required this.count,
+    required this.target,
+    required this.rakatCount,
+    required this.rakatTarget,
+    required this.onTap,
+    required this.onReset,
+  });
+
+  final int count;
+  final int target;
+  final int rakatCount;
+  final int rakatTarget;
+  final VoidCallback onTap;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final done = count >= target;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: p.mint100,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            salatTasbihText.arabic,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.center,
+            style: AppTheme.arabic.copyWith(fontSize: 18, color: p.onMint),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Material(
+                color: done ? p.green700 : p.green900,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: const Key('tasbih-step-counter'),
+                  onTap: onTap,
+                  child: SizedBox.square(
+                    dimension: 76,
+                    child: Center(
+                      child: done
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 34,
+                            )
+                          : Text(
+                              bn(count),
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${bn(count)} / ${bn(target)} বার',
+                      key: const Key('tasbih-step-count'),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: p.onMint,
+                      ),
+                    ),
+                    Text(
+                      done ? 'এই অবস্থানের তাসবীহ শেষ' : 'প্রতিবার পড়ে চাপুন',
+                      style: TextStyle(fontSize: 13, color: p.onMint),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'এই রাকাতে মোট: ${bn(rakatCount)} / ${bn(rakatTarget)}',
+                      key: const Key('tasbih-rakat-total'),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: p.gold700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const Key('tasbih-step-reset'),
+                tooltip: 'আবার শুরু',
+                onPressed: count == 0 ? null : onReset,
+                icon: Icon(Icons.restart_alt, color: p.onMint),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -44,7 +44,10 @@ internet, no login, no analytics.
   (`makruhNaflWarning` / `makruhQazaWarning`), the dua and the guide. Items
   the doc marks "আলেমের মত নিন" carry `askAlimBadge` (`badge` / `duaBadge`).
   Nafl ones use nafl rules (2 rakats; Salatut Tasbih 4 with
-  `tasbihTarget` on its 7 positions per rakat). Qaza guides use the fard /
+  `tasbihTarget` on its 7 positions per rakat). In the guide each of those steps shows
+  `TasbihStepCounter`: its own count (15 or 10, vibrates once at the
+  target, no further counting), a reset button, and the rakat total out of
+  ৭৫. Counts live in the screen state only (not saved). Qaza guides use the fard /
   witr rules with the qaza niyyat.
 
 ### Duas
