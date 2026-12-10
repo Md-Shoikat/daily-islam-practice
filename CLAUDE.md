@@ -10,7 +10,7 @@ internet, no login, no analytics.
 |---|---|
 | ওজিফা — Wazifa tracker + tasbih counter | Built |
 | ক্যালেন্ডার — month grid of daily wazifa completion | Built |
-| নামাজ — 5-prayer tracker, waqt detail (rakat order), 16-step guide | Built |
+| নামাজ — 5-prayer tracker, prayer times + alarms, waqt detail, 16-step guide | Built |
 | দোয়া — starter duas, detail, "ওজিফা হিসেবে যোগ করুন" | Built |
 
 ### Namaz
@@ -35,6 +35,32 @@ internet, no login, no analytics.
   startup; `AudioPlayButton(id:)` renders nothing when the file is missing and
   stops its audio when disposed. One shared `just_audio` player, created on
   first play. Widget tests can set `AudioService.instance.available`.
+
+### Prayer times & alarms
+- `lib/services/prayer_times_service.dart` (pure Dart): `adhan` with
+  Karachi method + Asr Hanafi, converted to Asia/Dhaka with `timezone`. All
+  cities (`lib/data/cities.dart`, the 8 division cities, default ঢাকা) are
+  in Bangladesh, so the zone is fixed and `flutter_timezone` is not used.
+- Waqt end: Fajr → sunrise, Dhuhr → Asr, Asr → Maghrib, Maghrib → Isha,
+  Isha → next Fajr. Alarm modes: at start / start + 10 min / end − 20 min.
+- Box `settings` (`SettingsRepository`): `cityId`, `alarm.<waqt>`
+  ({enabled, mode}), `alarmSound`.
+- `AlarmScheduler.rescheduleAll()` cancels all and schedules the next 7 days
+  (`planAlarms`). Called on app start, on resume (`HomeShell` lifecycle) and
+  after any alarm/city/sound change. After reboot/app update the plugin's
+  `ScheduledNotificationBootReceiver` (AndroidManifest) restores them.
+  Before `init()` (widget tests) every scheduler method is a no-op.
+- Permissions: `ensureAlarmPermissions` (widgets/alarm_controls.dart) explains
+  in Bangla, then asks for POST_NOTIFICATIONS and SCHEDULE_EXACT_ALARM.
+  Without exact permission alarms use inexact timing.
+- Android: compileSdk ≥ 37 and core library desugaring are required by
+  flutter_local_notifications 23 (`android/app/build.gradle.kts`).
+- Custom azan (not shipped yet): put the file at BOTH
+  `assets/audio/azan.mp3` (enables the "আজান" choice) and
+  `android/app/src/main/res/raw/azan.mp3` (the sound Android plays), then
+  add `res/raw/keep.xml` with `tools:keep="@raw/azan"` so release builds
+  don't strip it. If the raw file is missing, scheduling falls back to the
+  default sound.
 
 ### Calendar rules (`lib/services/calendar_stats.dart`)
 - Week starts Saturday. Filter chips: "সব ওজিফা" or one wazifa.
@@ -72,8 +98,9 @@ lib/
   main.dart              Hive init + MaterialApp (light/dark, ThemeMode.system)
   data/                  Religious content as const Dart data (single source)
   models/                Plain Dart data classes with toMap/fromMap
-  services/              Storage (WazifaRepository, PrayerRepository) and
-                         pure logic (CalendarStats)
+  services/              Storage (Wazifa/Prayer/SettingsRepository), pure logic
+                         (CalendarStats, prayer_times_service), plugins
+                         (AudioService, AlarmScheduler)
   screens/               Full screens; feature subfolders (wazifa/, calendar/, namaz/, dua/)
   widgets/               Reusable widgets (common.dart: RoundIconButton,
                          BackHeader, DraftNotice; recitation_view.dart)
@@ -102,6 +129,8 @@ test/                    Unit + widget tests; test/helpers/ has an in-memory rep
   `flutter_localizations`: they belong to the framework's old Material and
   don't match material_ui's widgets.
 - `just_audio` — plays bundled recitation MP3s.
+- `adhan` (prayer times), `timezone` (Asia/Dhaka), `flutter_local_notifications`
+  (scheduled alarms). Gradle also needs `desugar_jdk_libs` for the latter.
 - `cupertino_icons`, `flutter_lints` (from the template).
 
 **Ask the user before adding any other package** (including `intl`).

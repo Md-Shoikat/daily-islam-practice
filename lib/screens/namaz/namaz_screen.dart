@@ -1,14 +1,17 @@
 import 'package:flutter/services.dart';
-import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/namaz_content.dart';
 import '../../services/prayer_repository.dart';
+import '../../services/prayer_times_service.dart';
+import '../../services/settings_repository.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/bangla.dart';
 import '../../utils/dates.dart';
+import '../../widgets/alarm_controls.dart';
 import '../../widgets/common.dart';
+import 'prayer_settings_screen.dart';
 import 'waqt_detail_screen.dart';
 
 /// নামাজ tab (design 04): today's 5 prayers and this week's summary.
@@ -19,25 +22,54 @@ class NamazScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final repo = PrayerRepository.instance;
+    final settings = SettingsRepository.instance;
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ValueListenableBuilder<Box<List>>(
-          valueListenable: repo.listenable(),
-          builder: (context, _, _) {
+        child: ListenableBuilder(
+          listenable:
+              Listenable.merge([repo.listenable(), settings.listenable()]),
+          builder: (context, _) {
             final now = today();
             final read = repo.readOn(now);
+            final city = settings.city;
+            final times = prayerTimesFor(now, city);
             return ListView(
               padding: const EdgeInsets.fromLTRB(AppTheme.screenPadH,
                   AppTheme.screenPadTop, AppTheme.screenPadH, AppTheme.screenPadTop),
               children: [
-                Text(
-                  'নামাজ',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: p.heading,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'নামাজ',
+                            style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: p.heading,
+                            ),
+                          ),
+                          Text(
+                            '${city.name} · আজকের সময়সূচি',
+                            style: TextStyle(fontSize: 13, color: p.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    RoundIconButton(
+                      key: const Key('prayer-settings'),
+                      icon: Icons.settings_outlined,
+                      tooltip: 'সেটিংস',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PrayerSettingsScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppTheme.sectionGap),
                 _TodaySummary(read: read),
@@ -46,6 +78,9 @@ class NamazScreen extends StatelessWidget {
                   PrayerRow(
                     info: info,
                     read: read.contains(info.waqt),
+                    timeText: bnTime(times.startOf(info.waqt)),
+                    alarmOn: settings.alarmFor(info.waqt).enabled,
+                    onBell: () => toggleWaqtAlarm(context, info.waqt),
                     onToggle: () {
                       HapticFeedback.selectionClick();
                       repo.toggle(now, info.waqt);

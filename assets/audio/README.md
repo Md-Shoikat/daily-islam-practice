@@ -17,10 +17,10 @@ that exist, so you can add them one at a time.
 
 ## Azan for prayer alarms
 
-`azan.mp3` here is reserved for a future custom azan sound for prayer-time
-alarms. Android notifications can't play Flutter assets directly, so the
-alarm sound file also has to be copied to `android/app/src/main/res/raw/`
-(see CLAUDE.md, "Prayer-time alarms").
+`azan.mp3` here enables the "আজান" alarm sound choice. Android notifications
+can't play Flutter assets directly, so the same file must also be copied to
+`android/app/src/main/res/raw/azan.mp3` (see CLAUDE.md, "Prayer times &
+alarms"). Without the raw copy the app falls back to the default sound.
 
 ## Content review
 

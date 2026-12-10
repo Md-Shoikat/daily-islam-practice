@@ -1,5 +1,6 @@
 import 'package:daily_islam_practice/models/wazifa.dart';
 import 'package:daily_islam_practice/services/prayer_repository.dart';
+import 'package:daily_islam_practice/services/settings_repository.dart';
 import 'package:daily_islam_practice/services/wazifa_repository.dart';
 import 'package:daily_islam_practice/utils/dates.dart';
 import 'package:hive_ce/hive_ce.dart';
@@ -8,6 +9,7 @@ import 'package:hive_ce/hive_ce.dart';
 Future<WazifaRepository> setUpRepo() async {
   await Hive.close();
   await PrayerRepository.initInMemory();
+  await SettingsRepository.initInMemory();
   return WazifaRepository.initInMemory();
 }
 

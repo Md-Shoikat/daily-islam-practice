@@ -73,3 +73,19 @@ const List<String> bnWeekdays = [
 /// `বুধবার, ১০ ডিসেম্বর ২০২৬`
 String bnDateWithWeekday(DateTime date) =>
     '${bnWeekdays[date.weekday - 1]}, ${bnDate(date)}';
+
+/// 12-hour Bangla time with a time-of-day word: `ভোর ৫:০৮`, `সন্ধ্যা ৫:১৩`.
+/// Uses the wall-clock hour/minute of [t] as given (no zone conversion).
+String bnTime(DateTime t) {
+  final h = t.hour;
+  final period = switch (h) {
+    >= 3 && < 6 => 'ভোর',
+    >= 6 && < 11 => 'সকাল',
+    >= 11 && < 15 => 'দুপুর',
+    >= 15 && < 17 => 'বিকাল',
+    >= 17 && < 19 => 'সন্ধ্যা',
+    _ => 'রাত',
+  };
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '$period ${bn(h12)}:${bn(t.minute.toString().padLeft(2, '0'))}';
+}

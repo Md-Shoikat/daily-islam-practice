@@ -59,7 +59,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
     expect(find.text('১ / ৫ ওয়াক্ত'), findsOneWidget);
-    expect(find.text('আলহামদুলিল্লাহ, পড়া হয়েছে'), findsOneWidget);
+    expect(find.textContaining('আলহামদুলিল্লাহ, পড়া হয়েছে'), findsOneWidget);
     expect(PrayerRepository.instance.isRead(today(), Waqt.fajr), isTrue);
 
     // Row tap (not the checkbox) opens the detail.

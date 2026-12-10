@@ -55,6 +55,9 @@ class WaqtInfo {
   /// Rakat blocks in the order they are prayed.
   final List<RakatPart> parts;
 
+  /// "ফজরের", "এশার" (from [prayerTitle]).
+  String get possessive => prayerTitle.replaceFirst(' নামাজ', '');
+
   int get totalRakats => parts.fold(0, (s, p) => s + p.count);
 
   /// Rakats of the fard prayer.

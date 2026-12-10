@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/alarm_scheduler.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'calendar/calendar_screen.dart';
 import 'dua/dua_list_screen.dart';
@@ -14,8 +15,30 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// On return to the app: refresh (the date may have changed) and
+  /// reschedule alarms (permissions may have changed in system settings).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      AlarmScheduler.instance.rescheduleAll();
+    }
+  }
 
   static const _tabs = <Widget>[
     WazifaListScreen(),
