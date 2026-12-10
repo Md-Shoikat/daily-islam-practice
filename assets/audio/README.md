@@ -1,7 +1,8 @@
 # Audio files
 
-Put recitation audio here as MP3. The app shows a play button only for files
-that exist, so you can add them one at a time.
+Put recitation audio here as MP3. The play button is always shown; for a missing
+file it is dimmed and says the audio is coming soon, so you can add files one
+at a time.
 
 ## Naming
 

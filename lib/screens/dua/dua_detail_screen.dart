@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/duas.dart';
-import '../../services/audio_service.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/audio_play_button.dart';
@@ -63,14 +62,13 @@ class DuaDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (AudioService.instance.hasAudio(dua.id))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: AudioPlayButton(id: dua.id),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: AudioPlayButton(id: dua.id),
                     ),
+                  ),
                   RecitationView(recitation: dua.recitation),
                 ],
               ),

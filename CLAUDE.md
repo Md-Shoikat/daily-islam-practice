@@ -45,8 +45,9 @@ internet, no login, no analytics.
 ### Audio
 - `assets/audio/<id>.mp3`, id = `NamazStep.id` or `Dua.id` (naming in
   `assets/audio/README.md`). `AudioService.init()` reads the asset manifest at
-  startup; `AudioPlayButton(id:)` renders nothing when the file is missing and
-  stops its audio when disposed. One shared `just_audio` player, created on
+  startup; `AudioPlayButton(id:)` is always shown (step cards, dua detail); when the
+  file is missing it is dimmed and a tap shows the SnackBar "এই অংশের অডিও
+  শীঘ্রই আসছে". It stops its audio when disposed. One shared `just_audio` player, created on
   first play. Widget tests can set `AudioService.instance.available`.
 
 ### Prayer times & alarms
