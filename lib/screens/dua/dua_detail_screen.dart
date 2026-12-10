@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/duas.dart';
+import '../../services/audio_service.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/audio_play_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/recitation_view.dart';
 import '../wazifa/wazifa_form_screen.dart';
@@ -54,7 +56,20 @@ class DuaDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: p.border),
               ),
-              child: RecitationView(recitation: dua.recitation),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (AudioService.instance.hasAudio(dua.id))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: AudioPlayButton(id: dua.id),
+                      ),
+                    ),
+                  RecitationView(recitation: dua.recitation),
+                ],
+              ),
             ),
             if (dua.hasFazilat) ...[
               const SizedBox(height: AppTheme.sectionGap),

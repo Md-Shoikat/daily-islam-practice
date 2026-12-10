@@ -29,6 +29,13 @@ internet, no login, no analytics.
   initialArabic:, initialMeaning:)`; the form pops `true` on save.
 - Dua Arabic must pass `validateArabic` (a test checks this).
 
+### Audio
+- `assets/audio/<id>.mp3`, id = `NamazStep.id` or `Dua.id` (naming in
+  `assets/audio/README.md`). `AudioService.init()` reads the asset manifest at
+  startup; `AudioPlayButton(id:)` renders nothing when the file is missing and
+  stops its audio when disposed. One shared `just_audio` player, created on
+  first play. Widget tests can set `AudioService.instance.available`.
+
 ### Calendar rules (`lib/services/calendar_stats.dart`)
 - Week starts Saturday. Filter chips: "সব ওজিফা" or one wazifa.
 - complete = every wazifa active that day met its goal; partial = something
@@ -76,6 +83,7 @@ lib/
   utils/dates.dart       Date-only helpers and the yyyy-MM-dd storage key
   utils/validators.dart  Form validators (pure, unit-tested)
 assets/fonts/            Bundled fonts + their OFL licenses
+assets/audio/            Optional recitation MP3s (README explains naming)
 test/                    Unit + widget tests; test/helpers/ has an in-memory repo
 ```
 
@@ -93,6 +101,7 @@ test/                    Unit + widget tests; test/helpers/ has an in-memory rep
   Cupertino and Widgets delegates). Don't use the same-named classes from
   `flutter_localizations`: they belong to the framework's old Material and
   don't match material_ui's widgets.
+- `just_audio` — plays bundled recitation MP3s.
 - `cupertino_icons`, `flutter_lints` (from the template).
 
 **Ask the user before adding any other package** (including `intl`).

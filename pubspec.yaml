@@ -39,6 +39,7 @@ dependencies:
   hive_ce_flutter: ^2.6.2
   flutter_localizations:
     sdk: flutter
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:
@@ -56,6 +57,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Recitation audio: assets/audio/<id>.mp3 (see assets/audio/README.md).
+  assets:
+    - assets/audio/
 
   # Fonts are bundled so the app works fully offline.
   # Licenses: assets/fonts/OFL-*.txt (SIL Open Font License 1.1).

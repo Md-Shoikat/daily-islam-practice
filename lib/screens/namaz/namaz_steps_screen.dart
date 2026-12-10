@@ -4,6 +4,8 @@ import '../../data/namaz_content.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/bangla.dart';
+import '../../services/audio_service.dart';
+import '../../widgets/audio_play_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/recitation_view.dart';
 
@@ -28,6 +30,7 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
 
   @override
   void dispose() {
+    AudioService.instance.stop();
     _pages.dispose();
     super.dispose();
   }
@@ -42,6 +45,7 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
   }
 
   void _onPageChanged(int i) {
+    AudioService.instance.stop();
     setState(() => _index = i);
     final ctx = _chipKeys[i].currentContext;
     if (ctx != null) {
@@ -299,8 +303,7 @@ class StepCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // Play button is added with audio support (assets/audio/<id>.mp3).
-              const SizedBox(height: AppTheme.touchTarget),
+              AudioPlayButton(id: step.id),
             ],
           ),
           const SizedBox(height: 10),

@@ -2,6 +2,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_shell.dart';
+import 'services/audio_service.dart';
 import 'services/prayer_repository.dart';
 import 'services/wazifa_repository.dart';
 import 'theme/app_theme.dart';
@@ -11,6 +12,7 @@ Future<void> main() async {
   await Hive.initFlutter();
   await WazifaRepository.init();
   await PrayerRepository.init();
+  await AudioService.instance.init();
   runApp(const DailyIslamApp());
 }
 
