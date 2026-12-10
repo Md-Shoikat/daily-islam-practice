@@ -10,9 +10,20 @@ import '../../widgets/confirm_delete_dialog.dart';
 
 /// Add a new wazifa, or edit [existing] when given.
 class WazifaFormScreen extends StatefulWidget {
-  const WazifaFormScreen({super.key, this.existing});
+  const WazifaFormScreen({
+    super.key,
+    this.existing,
+    this.initialName,
+    this.initialArabic,
+    this.initialMeaning,
+  });
 
   final Wazifa? existing;
+
+  /// Pre-fill values for a new wazifa (e.g. from a dua). Ignored when editing.
+  final String? initialName;
+  final String? initialArabic;
+  final String? initialMeaning;
 
   @override
   State<WazifaFormScreen> createState() => _WazifaFormScreenState();
@@ -34,9 +45,11 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
   void initState() {
     super.initState();
     final w = widget.existing;
-    _name = TextEditingController(text: w?.name ?? '');
-    _arabic = TextEditingController(text: w?.arabicText ?? '');
-    _meaning = TextEditingController(text: w?.meaning ?? '');
+    _name = TextEditingController(text: w?.name ?? widget.initialName ?? '');
+    _arabic =
+        TextEditingController(text: w?.arabicText ?? widget.initialArabic ?? '');
+    _meaning =
+        TextEditingController(text: w?.meaning ?? widget.initialMeaning ?? '');
     _target = TextEditingController(text: w == null ? '' : bn(w.targetCount));
     _days = TextEditingController(text: w == null ? '' : bn(w.periodDays));
     _startDate = w?.startDate ?? today();
@@ -101,7 +114,7 @@ class _WazifaFormScreenState extends State<WazifaFormScreen> {
           );
 
     await repo.save(wazifa);
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   Future<void> _delete() async {

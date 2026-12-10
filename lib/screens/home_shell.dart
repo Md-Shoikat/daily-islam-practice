@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/app_bottom_nav.dart';
 import 'calendar/calendar_screen.dart';
-import 'coming_soon_screen.dart';
+import 'dua/dua_list_screen.dart';
 import 'namaz/namaz_screen.dart';
 import 'wazifa/wazifa_list_screen.dart';
 
@@ -21,7 +21,7 @@ class _HomeShellState extends State<HomeShell> {
     WazifaListScreen(),
     CalendarScreen(),
     NamazScreen(),
-    ComingSoonScreen(title: 'দোয়া', icon: Icons.menu_book),
+    DuaListScreen(),
   ];
 
   static const _items = <AppNavItem>[

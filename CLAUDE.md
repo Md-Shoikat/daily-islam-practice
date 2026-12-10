@@ -11,7 +11,7 @@ internet, no login, no analytics.
 | ওজিফা — Wazifa tracker + tasbih counter | Built |
 | ক্যালেন্ডার — month grid of daily wazifa completion | Built |
 | নামাজ — 5-prayer tracker, waqt detail (rakat order), 16-step guide | Built |
-| দোয়া — duas | Placeholder |
+| দোয়া — starter duas, detail, "ওজিফা হিসেবে যোগ করুন" | Built |
 
 ### Namaz
 - Box `prayers`: `yyyy-MM-dd` → list of waqt names read (`PrayerRepository`).
@@ -20,6 +20,14 @@ internet, no login, no analytics.
   `lib/data/namaz_content.dart` only. Never put religious text in widgets.
   Screens using it show `DraftNotice` ("খসড়া — আলেম দ্বারা যাচাই চলছে")
   until an alim verifies the content.
+
+### Duas
+- All dua text is in `lib/data/duas.dart` only (id, name, arabic,
+  pronunciation, meaning, fazilat + reference). Fazilat stays empty until it
+  has a verified hadith reference; the section is hidden while empty.
+- "ওজিফা হিসেবে যোগ করুন" opens `WazifaFormScreen(initialName:,
+  initialArabic:, initialMeaning:)`; the form pops `true` on save.
+- Dua Arabic must pass `validateArabic` (a test checks this).
 
 ### Calendar rules (`lib/services/calendar_stats.dart`)
 - Week starts Saturday. Filter chips: "সব ওজিফা" or one wazifa.
@@ -59,7 +67,7 @@ lib/
   models/                Plain Dart data classes with toMap/fromMap
   services/              Storage (WazifaRepository, PrayerRepository) and
                          pure logic (CalendarStats)
-  screens/               Full screens; feature subfolders (wazifa/, calendar/, namaz/)
+  screens/               Full screens; feature subfolders (wazifa/, calendar/, namaz/, dua/)
   widgets/               Reusable widgets (common.dart: RoundIconButton,
                          BackHeader, DraftNotice; recitation_view.dart)
   theme/app_palette.dart Design tokens (AppPalette ThemeExtension, light + dark)

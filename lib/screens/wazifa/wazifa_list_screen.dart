@@ -16,9 +16,9 @@ import 'wazifa_form_screen.dart';
 class WazifaListScreen extends StatelessWidget {
   const WazifaListScreen({super.key});
 
-  Future<void> _openForm(BuildContext context, [Wazifa? wazifa]) {
+  Future<bool?> _openForm(BuildContext context, [Wazifa? wazifa]) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      MaterialPageRoute<bool>(
         builder: (_) => WazifaFormScreen(existing: wazifa),
       ),
     );
