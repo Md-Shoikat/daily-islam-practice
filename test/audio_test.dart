@@ -14,12 +14,12 @@ void main() {
     expect(
       AudioService.idsFromAssets([
         'assets/audio/README.md',
-        'assets/audio/namaz_step_04.mp3',
+        'assets/audio/namaz_sana.mp3',
         'assets/audio/dua_subhanallah.mp3',
         'assets/audio/sub/x.mp3',
         'assets/fonts/Amiri-Regular.ttf',
       ]),
-      {'namaz_step_04', 'dua_subhanallah'},
+      {'namaz_sana', 'dua_subhanallah'},
     );
   });
 
@@ -27,21 +27,21 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     await AudioService.instance.init();
     // The repo ships no mp3 files yet.
-    expect(AudioService.instance.hasAudio('namaz_step_01'), isFalse);
+    expect(AudioService.instance.hasAudio('namaz_niyyat'), isFalse);
   });
 
   testWidgets('play button only for steps that have audio', (tester) async {
     await tester.runAsync(setUpRepo);
-    AudioService.instance.available = {'namaz_step_01'};
+    AudioService.instance.available = {'namaz_niyyat'};
     await tester.pumpWidget(
       const DailyIslamApp(
         home: NamazStepsScreen(waqt: Waqt.fajr, partIndex: 1),
       ),
     );
-    expect(find.byKey(const Key('play-namaz_step_01')), findsOneWidget);
+    expect(find.byKey(const Key('play-namaz_niyyat')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('next-step')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('play-namaz_step_02')), findsNothing);
+    expect(find.byKey(const Key('play-namaz_jaynamaz_dua')), findsNothing);
   });
 }

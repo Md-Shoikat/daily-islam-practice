@@ -33,9 +33,11 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
     initialPage: widget.initialStep,
   );
   late int _index = widget.initialStep;
-  final _chipKeys = List.generate(namazSteps.length, (_) => GlobalKey());
+  late final RakatPart _part = waqtInfo(widget.waqt).parts[widget.partIndex];
+  late final List<NamazStep> _steps = stepsFor(waqtInfo(widget.waqt), _part);
+  late final _chipKeys = List.generate(_steps.length, (_) => GlobalKey());
 
-  int get _total => namazSteps.length;
+  int get _total => _steps.length;
 
   @override
   void dispose() {
@@ -70,8 +72,8 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final info = waqtInfo(widget.waqt);
-    final part = info.parts[widget.partIndex];
-    final step = namazSteps[_index];
+    final part = _part;
+    final step = _steps[_index];
     final isLast = _index == _total - 1;
 
     return Scaffold(
@@ -90,9 +92,9 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   BackHeader(
-                    title: 'ধাপে ধাপে নামাজ',
-                    subtitle:
+                    title:
                         '${info.name} · ${part.title} ${bn(part.count)} রাকাত',
+                    subtitle: 'ধাপে ধাপে নামাজ',
                   ),
                   const SizedBox(height: 10),
                   const Align(
@@ -114,7 +116,12 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                       const Spacer(),
                       Text(
                         step.rakatLabel,
-                        style: TextStyle(fontSize: 13, color: p.textMuted),
+                        key: const Key('step-rakat'),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: p.gold700,
+                        ),
                       ),
                     ],
                   ),
@@ -145,7 +152,7 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                       if (i > 0) const SizedBox(width: 6),
                       _StepChip(
                         key: _chipKeys[i],
-                        step: namazSteps[i],
+                        step: _steps[i],
                         state: i < _index
                             ? _ChipState.done
                             : i == _index
@@ -170,11 +177,11 @@ class _NamazStepsScreenState extends State<NamazStepsScreen> {
                     vertical: 4,
                   ),
                   children: [
-                    StepCard(step: namazSteps[i]),
+                    StepCard(step: _steps[i]),
                     if (i < _total - 1) ...[
                       const SizedBox(height: 10),
                       _NextPreview(
-                        step: namazSteps[i + 1],
+                        step: _steps[i + 1],
                         onTap: () => _goTo(i + 1),
                       ),
                     ],

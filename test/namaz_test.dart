@@ -1,7 +1,9 @@
 import 'package:daily_islam_practice/data/namaz_content.dart';
 import 'package:daily_islam_practice/main.dart';
 import 'package:daily_islam_practice/screens/namaz/namaz_screen.dart';
+import 'package:daily_islam_practice/screens/namaz/namaz_steps_screen.dart';
 import 'package:daily_islam_practice/services/prayer_repository.dart';
+import 'package:daily_islam_practice/utils/bangla.dart';
 import 'package:daily_islam_practice/utils/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,14 +12,6 @@ import 'helpers/test_app.dart';
 
 void main() {
   group('namaz content', () {
-    test('16 steps with unique ids, numbered in order', () {
-      expect(namazSteps, hasLength(16));
-      expect(namazSteps.map((s) => s.id).toSet(), hasLength(16));
-      for (var i = 0; i < 16; i++) {
-        expect(namazSteps[i].number, i + 1);
-      }
-    });
-
     test('Hanafi rakat totals', () {
       expect(waqtInfo(Waqt.fajr).totalRakats, 4);
       expect(waqtInfo(Waqt.dhuhr).totalRakats, 12);
@@ -25,10 +19,6 @@ void main() {
       expect(waqtInfo(Waqt.maghrib).totalRakats, 7);
       expect(waqtInfo(Waqt.isha).totalRakats, 17);
       expect(waqtInfo(Waqt.maghrib).fardRakats, 3);
-    });
-
-    test('step 2 is marked optional', () {
-      expect(namazSteps[1].badge, 'ঐচ্ছিক — আলেমের মত নিন');
     });
   });
 
@@ -83,16 +73,41 @@ void main() {
     await tester.tap(find.byKey(const Key('rakat-part-1')));
     await tester.pumpAndSettle();
     expect(find.text('ফজর · ফরজ ২ রাকাত'), findsOneWidget);
-    expect(find.text('ধাপ ১ / ১৬'), findsOneWidget);
+    expect(find.text('ধাপ ১ / ২৪'), findsOneWidget);
     expect(find.text(draftNote), findsOneWidget);
+    expect(find.text('১ম রাকাত'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('next-step')));
     await tester.pumpAndSettle();
-    expect(find.text('ধাপ ২ / ১৬'), findsOneWidget);
+    expect(find.text('ধাপ ২ / ২৪'), findsOneWidget);
     expect(find.text('ঐচ্ছিক — আলেমের মত নিন'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('prev-step')));
     await tester.pumpAndSettle();
-    expect(find.text('ধাপ ১ / ১৬'), findsOneWidget);
+    expect(find.text('ধাপ ১ / ২৪'), findsOneWidget);
+  });
+
+  testWidgets('witr guide shows part header, rakat and Dua Qunut', (
+    tester,
+  ) async {
+    await tester.runAsync(setUpRepo);
+    final steps = stepsFor(waqtInfo(Waqt.isha), waqtInfo(Waqt.isha).parts[4]);
+    final qunut = steps.indexWhere((s) => s.id == 'namaz_dua_qunut');
+    await tester.pumpWidget(
+      DailyIslamApp(
+        home: NamazStepsScreen(
+          waqt: Waqt.isha,
+          partIndex: 4,
+          initialStep: qunut,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('এশা · বিতর ৩ রাকাত'), findsOneWidget);
+    expect(find.text('ধাপ ${bn(qunut + 1)} / ৩৫'), findsOneWidget);
+    expect(find.byKey(const Key('step-rakat')), findsOneWidget);
+    expect(find.text('৩য় রাকাত'), findsOneWidget);
+    expect(find.text('দোয়া কুনুত'), findsWidgets);
+    expect(find.text(draftNote), findsOneWidget);
   });
 }

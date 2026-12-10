@@ -10,19 +10,29 @@ internet, no login, no analytics.
 |---|---|
 | ওজিফা — Wazifa tracker + tasbih counter | Built |
 | ক্যালেন্ডার — month grid of daily wazifa completion | Built |
-| নামাজ — 5-prayer tracker, prayer times + alarms, waqt detail, 16-step guide | Built |
+| নামাজ — 5-prayer tracker, prayer times + alarms, waqt detail, per-part step guide | Built |
 | দোয়া — starter duas, detail, "ওজিফা হিসেবে যোগ করুন" | Built |
 
 ### Namaz
 - Box `prayers`: `yyyy-MM-dd` → list of waqt names read (`PrayerRepository`).
 - Weekly circles start Saturday: 5 = green/700, fewer = gold/200, future = bg.
-- ALL religious text (rakat order, 16 steps, waqt end descriptions) is in
+- ALL religious text (rakat order, step texts, Dua Qunut, waqt end
+  descriptions) is in
   `lib/data/namaz_content.dart` only. Never put religious text in widgets.
   Screens using it show `DraftNotice` ("খসড়া — আলেম দ্বারা যাচাই চলছে")
   until an alim verifies the content.
 - Waqt detail order: hero → "নামাজের পরের আমল" → rakat cards → alarm card.
   Each rakat card ("নিয়ম দেখুন ›") opens `NamazStepsScreen(waqt:,
   partIndex:)` for that part; there is no general "ধাপে ধাপে" button.
+- Step guide = `stepsFor(info, part)` (Hanafi rules from the docs section
+  "নামাজের ধরন অনুযায়ী পার্থক্য"), driven by `RakatPart.kind`
+  (`PrayerKind`): niyyat built from the part; sana in rakat 1 (and rakat 3
+  for 4-rakat sunnat ghair muakkadah / nafl); surah every rakat except fard
+  rakat 3–4; first sitting tashahhud only, or + durood + dua masura for
+  ghair muakkadah / nafl; witr rakat 3: takbir + Dua Qunut before ruku; last
+  sitting tashahhud → durood → dua masura → salam. Header "এশা · সুন্নত ৪
+  রাকাত", "ধাপ X / N" and the step's rakat ("৩য় রাকাত"). Step ids name the
+  text (`namaz_fatiha`), so repeated steps share one audio file.
 
 ### Duas
 - All dua text is in `lib/data/duas.dart` only (id, name, arabic,
