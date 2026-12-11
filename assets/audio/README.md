@@ -1,18 +1,18 @@
 # Audio files
 
-Put recitation audio here as MP3. The play button is always shown; for a missing
-file it is dimmed and says the audio is coming soon, so you can add files one
-at a time.
+Put recitation audio here as MP3. Every recitation shows two play buttons,
+"পুরুষ" and "মহিলা". A button whose file is missing is dimmed and says the
+audio is coming soon, so you can add files one at a time.
 
 ## Naming
 
-Two voices, chosen in সেটিংস (gear on the নামাজ tab) → "কণ্ঠ: পুরুষ / মহিলা":
+Two voices, each with its own button:
 
 - male: `<id>.mp3`
 - female: `<id>_female.mp3`
 
-The app plays the chosen voice's file; if that one is missing it plays the
-other voice, and only when both are missing is the button dimmed.
+There is no fallback: the "মহিলা" button plays only `<id>_female.mp3`, the
+"পুরুষ" button only `<id>.mp3`.
 `<id>` is the item's `id` in the data files:
 
 | What | Where the id is defined | Example file |

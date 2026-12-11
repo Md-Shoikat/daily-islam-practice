@@ -142,6 +142,33 @@ void main() {
     );
   });
 
+  test('every takbir between postures is in the notes', () {
+    final info = waqtInfo(Waqt.fajr);
+    final steps = stepsFor(info, info.parts[1]);
+    String noteOf(String title) =>
+        steps.firstWhere((s) => s.title == title).note ?? '';
+    expect(noteOf('রুকু'), startsWith('"আল্লাহু আকবার" বলে রুকুতে যান'));
+    expect(
+      noteOf('রুকু থেকে ওঠা'),
+      contains('"আল্লাহু আকবার" বলে সিজদায় যান'),
+    );
+    final jalsa = noteOf('দুই সিজদার মাঝে বসা');
+    expect(jalsa, contains('"আল্লাহু আকবার" বলে সিজদা থেকে উঠে'));
+    expect(jalsa, contains('"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান'));
+    expect(
+      noteOf('দ্বিতীয় সিজদা'),
+      startsWith('"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান;'),
+    );
+
+    // Salatut Tasbih: the 10 tasbih come before the takbir.
+    final tasbih = otherPrayerSteps(OtherPrayer.tasbih);
+    final rising = tasbih.firstWhere((s) => s.title == 'রুকু থেকে ওঠা').note!;
+    expect(
+      rising.indexOf('সালাতুত তাসবীহ'),
+      lessThan(rising.indexOf('সিজদায় যান')),
+    );
+  });
+
   test('every part of every waqt builds a guide ending in salam', () {
     for (final info in waqts) {
       for (final part in info.parts) {

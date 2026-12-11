@@ -460,6 +460,14 @@ const NamazStep _jalsa = NamazStep(
   ],
 );
 
+/// Takbir notes between postures (added by [buildSteps]).
+const String _toSijdaTakbir = 'এরপর "আল্লাহু আকবার" বলে সিজদায় যান।';
+const String _jalsaRiseTakbir =
+    '"আল্লাহু আকবার" বলে সিজদা থেকে উঠে সোজা হয়ে বসুন।';
+const String _toSecondSijdaTakbir =
+    'এরপর "আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান।';
+const String _secondSijdaTakbir = '"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান;';
+
 /// Same text as [_sijda], so it shares its audio id.
 const NamazStep _secondSijda = NamazStep(
   id: 'namaz_sijda',
@@ -687,14 +695,28 @@ List<NamazStep> buildSteps({
       add(_duaQunut, r);
     }
     add(_ruku, r, note: withTasbih(_ruku.note, 'রুকুর তাসবীহর পর'), tasbih: 10);
-    add(_rukuRising, r, note: withTasbih(null, 'সোজা দাঁড়িয়ে'), tasbih: 10);
+    add(
+      _rukuRising,
+      r,
+      note: [?withTasbih(null, 'সোজা দাঁড়িয়ে'), _toSijdaTakbir].join(' '),
+      tasbih: 10,
+    );
     add(
       _sijda,
       r,
       note: withTasbih(_sijda.note, 'সিজদার তাসবীহর পর'),
       tasbih: 10,
     );
-    add(_jalsa, r, note: withTasbih(null, 'দুই সিজদার মাঝে বসে'), tasbih: 10);
+    add(
+      _jalsa,
+      r,
+      note: [
+        _jalsaRiseTakbir,
+        ?withTasbih(null, 'বসে'),
+        _toSecondSijdaTakbir,
+      ].join(' '),
+      tasbih: 10,
+    );
 
     final String next;
     if (r == n) {
@@ -708,9 +730,9 @@ List<NamazStep> buildSteps({
       _secondSijda,
       r,
       note: salatutTasbih
-          ? 'কমপক্ষে ৩ বার সিজদার তাসবীহ, তারপর ১০ বার সালাতুত তাসবীহ '
-                'পড়ুন। $next'
-          : 'কমপক্ষে ৩ বার পড়ুন। $next',
+          ? '$_secondSijdaTakbir কমপক্ষে ৩ বার সিজদার তাসবীহ, তারপর ১০ বার '
+                'সালাতুত তাসবীহ পড়ুন। $next'
+          : '$_secondSijdaTakbir কমপক্ষে ৩ বার পড়ুন। $next',
       tasbih: 10,
     );
 

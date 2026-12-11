@@ -30,7 +30,9 @@ internet, no login, no analytics.
   for 4-rakat sunnat ghair muakkadah / nafl); surah every rakat except fard
   rakat 3–4; first sitting tashahhud only, or + durood + dua masura for
   ghair muakkadah / nafl; witr rakat 3: takbir + Dua Qunut before ruku; last
-  sitting tashahhud → durood → dua masura → salam. Header "এশা · সুন্নত ৪
+  sitting tashahhud → durood → dua masura → salam. Every takbir between
+  postures is in a step note (into ruku, rising-from-ruku → sijda, rising
+  to the jalsa and into the second sijda, then to the next rakat/sitting). Header "এশা · সুন্নত ৪
   রাকাত", "ধাপ X / N" and the step's rakat ("৩য় রাকাত"). Step ids name the
   text (`namaz_fatiha`), so repeated steps share one audio file.
 - The generator is `buildSteps(part:, niyyat:, salatutTasbih:, salamNote:,
@@ -76,15 +78,17 @@ internet, no login, no analytics.
 ### Audio
 - Two voices: male `assets/audio/<id>.mp3`, female
   `assets/audio/<id>_female.mp3`; id = `NamazStep.id`, `Dua.id` or
-  `OtherPrayerInfo.duaId` (naming in `assets/audio/README.md`). Setting
-  "কণ্ঠ: পুরুষ / মহিলা" (`Voice`, settings key `voice`, default পুরুষ) is in
-  `PrayerSettingsScreen` (gear on the Namaz tab, titled "সেটিংস").
-  `AudioService.fileFor(id, voice)` picks that voice's file, else the other
-  voice's; `hasAudio` is true if either exists. `AudioService.init()` reads the asset manifest at
-  startup; `AudioPlayButton(id:)` is always shown (step cards, dua detail); when
-  neither voice's file exists it is dimmed and a tap shows the SnackBar "এই অংশের অডিও
-  শীঘ্রই আসছে". It stops its audio when disposed. One shared `just_audio` player, created on
-  first play. Widget tests can set `AudioService.instance.available`.
+  `OtherPrayerInfo.duaId` (naming in `assets/audio/README.md`). There is no
+  voice setting: `AudioPlayButton(id:)` (step cards, dua detail, other-prayer
+  duas) shows two round buttons labelled "পুরুষ" / "মহিলা" (keys
+  `play-<id>`, `play-<id>_female`). Each plays only its own file (no
+  fallback); a missing file's button is dimmed and a tap shows the SnackBar
+  "এই অংশের অডিও শীঘ্রই আসছে". `AudioService` works with file stems
+  (`toggle(file)`, `hasAudio(file)`, `playingId` = stem). One shared
+  `just_audio` player (created on first play), so starting one stops the
+  other. `AudioService.init()` reads the asset manifest at startup. The
+  button stops its audio when disposed. Widget tests can set
+  `AudioService.instance.available` and `dryRun` (no plugin calls).
 
 ### Prayer times & alarms
 - `lib/services/prayer_times_service.dart` (pure Dart): `adhan` with
@@ -95,8 +99,7 @@ internet, no login, no analytics.
   Isha → next Fajr. Alarm modes: at start / start + 10 min / end − 20 min.
 - Box `settings` (`SettingsRepository`): `cityId`, `alarm.<waqt>`
   ({enabled, mode}), `alarmSound`, `tahajjud` ({rakats, alarmEnabled,
-  minutesBeforeFajr}; default 8 rakats, alarm off, 60 min), `voice`
-  (`Voice` name; default `male`).
+  minutesBeforeFajr}; default 8 rakats, alarm off, 60 min).
 - `AlarmScheduler.rescheduleAll()` cancels all and schedules the next 7 days
   (`planAlarms`) plus Tahajjud alarms (`planTahajjud`, ids from
   `tahajjudIdBase` 1000, 'ফজরের X আগে'; choices `tahajjudAlarmOffsets`).

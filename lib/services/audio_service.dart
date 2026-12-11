@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../models/voice.dart';
-
-/// Plays bundled recitation audio. `<id>` is a step id
-/// (lib/data/namaz_content.dart) or dua id (lib/data/duas.dart); the male
-/// voice is `assets/audio/<id>.mp3`, the female `assets/audio/<id>_female.mp3`.
-/// The chosen voice is used when its file exists, otherwise the other one.
+/// Plays bundled recitation audio. Each recitation `<id>` (a step id from
+/// lib/data/namaz_content.dart or a dua id from lib/data/duas.dart) has two
+/// voices: male `assets/audio/<id>.mp3` and female
+/// `assets/audio/<id>_female.mp3`. This service works with file stems
+/// (`<id>` or `<id>_female`); see [femaleFile].
 ///
 /// [init] reads the asset manifest once at startup to know which files exist.
 class AudioService {
@@ -20,9 +19,12 @@ class AudioService {
   /// Path of a file stem (`<id>` or `<id>_female`).
   static String assetPath(String file) => '$folder$file.mp3';
 
+  /// Female-voice file stem of [id].
+  static String femaleFile(String id) => '${id}_female';
+
   Set<String> _available = {};
 
-  /// Id currently playing, or null. Listen to update play/pause icons.
+  /// File stem currently playing, or null. Listen to update play/pause icons.
   final ValueNotifier<String?> playingId = ValueNotifier(null);
 
   AudioPlayer? _player;
@@ -55,26 +57,15 @@ class AudioService {
   @visibleForTesting
   String? lastRequestedFile;
 
-  /// Tests: resolve the file but don't touch the audio plugin.
+  /// Tests: don't touch the audio plugin.
   @visibleForTesting
   bool dryRun = false;
 
   @visibleForTesting
-  set available(Set<String> ids) => _available = ids;
+  set available(Set<String> files) => _available = files;
 
-  /// Whether [id] has a file in either voice.
-  bool hasAudio(String id) =>
-      _available.contains(id) || _available.contains('${id}_female');
-
-  /// File stem to play for [id] in [voice]: that voice's file, else the other
-  /// voice's, else null.
-  String? fileFor(String id, Voice voice) {
-    for (final v in [voice, voice.other]) {
-      final file = '$id${v.fileSuffix}';
-      if (_available.contains(file)) return file;
-    }
-    return null;
-  }
+  /// Whether the file stem [file] is bundled.
+  bool hasAudio(String file) => _available.contains(file);
 
   AudioPlayer _ensurePlayer() {
     final existing = _player;
@@ -91,25 +82,25 @@ class AudioService {
     return _player = player;
   }
 
-  /// Plays [id] in [voice] (see [fileFor]), or stops it if it is already
-  /// playing. Returns false if the file could not be played.
-  Future<bool> toggle(String id, {Voice voice = Voice.male}) async {
-    if (playingId.value == id) {
+  /// Plays the file stem [file], or stops it if it is already playing. One
+  /// shared player, so starting a file stops whatever else was playing.
+  /// Returns false if the file could not be played.
+  Future<bool> toggle(String file) async {
+    if (playingId.value == file) {
       await stop();
       return true;
     }
-    final file = fileFor(id, voice);
-    if (file == null) return false;
+    if (!hasAudio(file)) return false;
     lastRequestedFile = file;
     if (dryRun) {
-      playingId.value = id;
+      playingId.value = file;
       return true;
     }
     final player = _ensurePlayer();
     try {
       await player.stop();
       await player.setAsset(assetPath(file));
-      playingId.value = id;
+      playingId.value = file;
       // play() completes when playback ends, so don't await it.
       player.play().catchError((Object e) {
         debugPrint('AudioService: play failed: $e');
@@ -117,7 +108,7 @@ class AudioService {
       });
       return true;
     } catch (e) {
-      debugPrint('AudioService: could not load $id: $e');
+      debugPrint('AudioService: could not load $file: $e');
       playingId.value = null;
       return false;
     }
