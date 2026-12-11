@@ -142,31 +142,48 @@ void main() {
     );
   });
 
-  test('every takbir between postures is in the notes', () {
+  test('every transition takbir is a labelled recitation line', () {
     final info = waqtInfo(Waqt.fajr);
     final steps = stepsFor(info, info.parts[1]);
-    String noteOf(String title) =>
-        steps.firstWhere((s) => s.title == title).note ?? '';
-    expect(noteOf('রুকু'), startsWith('"আল্লাহু আকবার" বলে রুকুতে যান'));
-    expect(
-      noteOf('রুকু থেকে ওঠা'),
-      contains('"আল্লাহু আকবার" বলে সিজদায় যান'),
-    );
-    final jalsa = noteOf('দুই সিজদার মাঝে বসা');
-    expect(jalsa, contains('"আল্লাহু আকবার" বলে সিজদা থেকে উঠে'));
-    expect(jalsa, contains('"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান'));
-    expect(
-      noteOf('দ্বিতীয় সিজদা'),
-      startsWith('"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান;'),
-    );
+    NamazStep step(String title) => steps.firstWhere((s) => s.title == title);
+    // Labels of the takbir lines, in order, for a step.
+    List<String?> takbirs(String title) => [
+      for (final r in step(title).recitations)
+        if (r.arabic == 'اللّٰهُ أَكْبَرُ') r.label,
+    ];
+    final ruku = step('রুকু').recitations;
+    expect(ruku.first.label, 'রুকুতে যাওয়ার সময়');
+    expect(ruku.first.audioId, 'namaz_takbir');
+    final rising = step('রুকু থেকে ওঠা').recitations;
+    expect(rising, hasLength(3));
+    expect(rising.last.label, 'সিজদায় যাওয়ার সময়');
+    final jalsa = step('দুই সিজদার মাঝে বসা').recitations;
+    expect(jalsa.first.label, 'সিজদা থেকে উঠে বসার সময়');
+    expect(jalsa.last.label, 'দ্বিতীয় সিজদায় যাওয়ার সময়');
+    expect(takbirs('দ্বিতীয় সিজদা'), ['ওঠার সময়']);
+    expect(step('দ্বিতীয় সিজদা').recitations.last.label, 'ওঠার সময়');
 
-    // Salatut Tasbih: the 10 tasbih come before the takbir.
-    final tasbih = otherPrayerSteps(OtherPrayer.tasbih);
-    final rising = tasbih.firstWhere((s) => s.title == 'রুকু থেকে ওঠা').note!;
-    expect(
-      rising.indexOf('সালাতুত তাসবীহ'),
-      lessThan(rising.indexOf('সিজদায় যান')),
-    );
+    // Every takbir line uses namaz_takbir; other lines use the step id.
+    for (final s in steps) {
+      for (final r in s.recitations) {
+        if (r.arabic == 'اللّٰهُ أَكْبَرُ') {
+          expect(r.audioId ?? s.id, 'namaz_takbir', reason: s.title);
+        } else {
+          expect(r.audioId, isNull, reason: s.title);
+        }
+      }
+    }
+
+    // The notes no longer repeat a takbir that is shown as a line.
+    for (final title in [
+      'রুকু',
+      'রুকু থেকে ওঠা',
+      'সিজদা',
+      'দুই সিজদার মাঝে বসা',
+      'দ্বিতীয় সিজদা',
+    ]) {
+      expect(step(title).note ?? '', isNot(contains('আল্লাহু আকবার')));
+    }
   });
 
   test('every part of every waqt builds a guide ending in salam', () {

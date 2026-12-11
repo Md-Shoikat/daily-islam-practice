@@ -151,12 +151,16 @@ class Recitation {
     required this.arabic,
     required this.pronunciation,
     required this.meaning,
+    this.audioId,
   });
 
   final String? label;
   final String arabic;
   final String pronunciation;
   final String meaning;
+
+  /// Audio file id for this line; null = the step's id ([NamazStep.id]).
+  final String? audioId;
 }
 
 class NamazStep {
@@ -223,10 +227,54 @@ class NamazStep {
 
 const String optionalBadge = 'ঐচ্ছিক — আলেমের মত নিন';
 
+const String _takbirArabic = 'اللّٰهُ أَكْبَرُ';
+const String _takbirPronunciation = 'আল্লাহু আকবার।';
+const String _takbirMeaning = 'আল্লাহ সবচেয়ে মহান।';
+
 const Recitation _takbir = Recitation(
-  arabic: 'اللّٰهُ أَكْبَرُ',
-  pronunciation: 'আল্লাহু আকবার।',
-  meaning: 'আল্লাহ সবচেয়ে মহান।',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+);
+
+/// Takbir lines between postures, shown in the step they belong to. They
+/// share the audio id `namaz_takbir`.
+const Recitation _takbirToRuku = Recitation(
+  label: 'রুকুতে যাওয়ার সময়',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
+);
+const Recitation _takbirToSijda = Recitation(
+  label: 'সিজদায় যাওয়ার সময়',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
+);
+const Recitation _takbirRiseToSit = Recitation(
+  label: 'সিজদা থেকে উঠে বসার সময়',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
+);
+const Recitation _takbirToSecondSijda = Recitation(
+  label: 'দ্বিতীয় সিজদায় যাওয়ার সময়',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
+);
+
+/// Last line of the second sijda: rising to stand or to sit.
+const Recitation _takbirRising = Recitation(
+  label: 'ওঠার সময়',
+  arabic: _takbirArabic,
+  pronunciation: _takbirPronunciation,
+  meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
 );
 
 const Recitation _sajdaTasbih = Recitation(
@@ -373,7 +421,7 @@ const NamazStep _duaQunut = NamazStep(
   id: 'namaz_dua_qunut',
   title: 'দোয়া কুনুত',
   posture: 'দাঁড়িয়ে (কিয়াম)',
-  note: 'হাত বাঁধা অবস্থায় পড়ুন; তারপর "আল্লাহু আকবার" বলে রুকুতে যান।',
+  note: 'হাত বাঁধা অবস্থায় পড়ুন; তারপর রুকুতে যান।',
   recitations: [
     Recitation(
       arabic:
@@ -406,8 +454,9 @@ const NamazStep _ruku = NamazStep(
   id: 'namaz_ruku',
   title: 'রুকু',
   posture: 'রুকু',
-  note: '"আল্লাহু আকবার" বলে রুকুতে যান; কমপক্ষে ৩ বার পড়ুন।',
+  note: 'রুকুর তাসবীহ কমপক্ষে ৩ বার পড়ুন।',
   recitations: [
+    _takbirToRuku,
     Recitation(
       arabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
       pronunciation: 'সুবহানা রাব্বিয়াল আযীম।',
@@ -433,6 +482,7 @@ const NamazStep _rukuRising = NamazStep(
       pronunciation: 'রাব্বানা লাকাল হামদ।',
       meaning: 'হে আমাদের রব, সকল প্রশংসা আপনার।',
     ),
+    _takbirToSijda,
   ],
 );
 
@@ -441,9 +491,8 @@ const NamazStep _sijda = NamazStep(
   title: 'সিজদা',
   posture: 'সিজদা',
   note:
-      '"আল্লাহু আকবার" বলে সিজদায় যান; কপাল, নাক, দুই হাত, দুই হাঁটু ও '
-      'দুই পায়ের আঙুল মাটিতে রাখুন; কমপক্ষে ৩ বার পড়ুন। ওঠার সময় '
-      '"আল্লাহু আকবার" বলুন।',
+      'কপাল, নাক, দুই হাত, দুই হাঁটু ও দুই পায়ের আঙুল মাটিতে রাখুন; '
+      'কমপক্ষে ৩ বার পড়ুন।',
   recitations: [_sajdaTasbih],
 );
 
@@ -452,28 +501,23 @@ const NamazStep _jalsa = NamazStep(
   title: 'দুই সিজদার মাঝে বসা',
   posture: 'বসা',
   recitations: [
+    _takbirRiseToSit,
     Recitation(
       arabic: 'رَبِّ اغْفِرْ لِي',
       pronunciation: 'রাব্বিগফিরলী।',
       meaning: 'হে আমার রব, আমাকে ক্ষমা করুন।',
     ),
+    _takbirToSecondSijda,
   ],
 );
 
-/// Takbir notes between postures (added by [buildSteps]).
-const String _toSijdaTakbir = 'এরপর "আল্লাহু আকবার" বলে সিজদায় যান।';
-const String _jalsaRiseTakbir =
-    '"আল্লাহু আকবার" বলে সিজদা থেকে উঠে সোজা হয়ে বসুন।';
-const String _toSecondSijdaTakbir =
-    'এরপর "আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান।';
-const String _secondSijdaTakbir = '"আল্লাহু আকবার" বলে দ্বিতীয় সিজদায় যান;';
-
-/// Same text as [_sijda], so it shares its audio id.
+/// Same tasbih as [_sijda], so it shares its audio id; the rising takbir
+/// line has its own.
 const NamazStep _secondSijda = NamazStep(
   id: 'namaz_sijda',
   title: 'দ্বিতীয় সিজদা',
   posture: 'সিজদা',
-  recitations: [_sajdaTasbih],
+  recitations: [_sajdaTasbih, _takbirRising],
 );
 
 const NamazStep _tashahhud = NamazStep(
@@ -695,44 +739,30 @@ List<NamazStep> buildSteps({
       add(_duaQunut, r);
     }
     add(_ruku, r, note: withTasbih(_ruku.note, 'রুকুর তাসবীহর পর'), tasbih: 10);
-    add(
-      _rukuRising,
-      r,
-      note: [?withTasbih(null, 'সোজা দাঁড়িয়ে'), _toSijdaTakbir].join(' '),
-      tasbih: 10,
-    );
+    add(_rukuRising, r, note: withTasbih(null, 'সোজা দাঁড়িয়ে'), tasbih: 10);
     add(
       _sijda,
       r,
       note: withTasbih(_sijda.note, 'সিজদার তাসবীহর পর'),
       tasbih: 10,
     );
-    add(
-      _jalsa,
-      r,
-      note: [
-        _jalsaRiseTakbir,
-        ?withTasbih(null, 'বসে'),
-        _toSecondSijdaTakbir,
-      ].join(' '),
-      tasbih: 10,
-    );
+    add(_jalsa, r, note: withTasbih(null, 'দুই সিজদার মাঝে বসে'), tasbih: 10);
 
     final String next;
     if (r == n) {
-      next = 'এরপর "আল্লাহু আকবার" বলে শেষ বৈঠকে বসুন।';
+      next = 'এরপর শেষ বৈঠকে বসুন।';
     } else if (r == 2) {
-      next = 'এরপর "আল্লাহু আকবার" বলে প্রথম বৈঠকে বসুন।';
+      next = 'এরপর প্রথম বৈঠকে বসুন।';
     } else {
-      next = 'এরপর "আল্লাহু আকবার" বলে ${rakatOrdinal(r + 1)}ের জন্য দাঁড়ান।';
+      next = 'এরপর ${rakatOrdinal(r + 1)}ের জন্য দাঁড়ান।';
     }
     add(
       _secondSijda,
       r,
       note: salatutTasbih
-          ? '$_secondSijdaTakbir কমপক্ষে ৩ বার সিজদার তাসবীহ, তারপর ১০ বার '
+          ? 'কমপক্ষে ৩ বার সিজদার তাসবীহ, তারপর ১০ বার '
                 'সালাতুত তাসবীহ পড়ুন। $next'
-          : '$_secondSijdaTakbir কমপক্ষে ৩ বার পড়ুন। $next',
+          : 'সিজদার তাসবীহ কমপক্ষে ৩ বার পড়ুন। $next',
       tasbih: 10,
     );
 

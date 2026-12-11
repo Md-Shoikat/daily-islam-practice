@@ -31,8 +31,12 @@ internet, no login, no analytics.
   rakat 3–4; first sitting tashahhud only, or + durood + dua masura for
   ghair muakkadah / nafl; witr rakat 3: takbir + Dua Qunut before ruku; last
   sitting tashahhud → durood → dua masura → salam. Every takbir between
-  postures is in a step note (into ruku, rising-from-ruku → sijda, rising
-  to the jalsa and into the second sijda, then to the next rakat/sitting). Header "এশা · সুন্নত ৪
+  postures is a labelled recitation line (`Recitation.audioId`
+  `namaz_takbir`): first line of রুকু, last of রুকু থেকে ওঠা, first and last
+  of the jalsa, last of দ্বিতীয় সিজদা ("ওঠার সময়"); notes don't repeat them.
+  In step cards each line has its own পুরুষ/মহিলা buttons
+  (`RecitationView(audioId: r.audioId ?? step.id)`); a step without lines
+  keeps one pair in its header. Header "এশা · সুন্নত ৪
   রাকাত", "ধাপ X / N" and the step's rakat ("৩য় রাকাত"). Step ids name the
   text (`namaz_fatiha`), so repeated steps share one audio file.
 - The generator is `buildSteps(part:, niyyat:, salatutTasbih:, salamNote:,
@@ -79,7 +83,7 @@ internet, no login, no analytics.
 - Two voices: male `assets/audio/<id>.mp3`, female
   `assets/audio/<id>_female.mp3`; id = `NamazStep.id`, `Dua.id` or
   `OtherPrayerInfo.duaId` (naming in `assets/audio/README.md`). There is no
-  voice setting: `AudioPlayButton(id:)` (step cards, dua detail, other-prayer
+  voice setting: `AudioPlayButton(id:)` (on each step line, dua detail, other-prayer
   duas) shows two round buttons labelled "পুরুষ" / "মহিলা" (keys
   `play-<id>`, `play-<id>_female`). Each plays only its own file (no
   fallback); a missing file's button is dimmed and a tap shows the SnackBar

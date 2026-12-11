@@ -151,6 +151,36 @@ void main() {
     expect(find.text('এই অংশের অডিও শীঘ্রই আসছে'), findsOneWidget);
   });
 
+  testWidgets('each recitation line has its own পুরুষ/মহিলা buttons', (
+    tester,
+  ) async {
+    await tester.runAsync(setUpRepo);
+    AudioService.instance.available = {
+      'namaz_takbir',
+      'namaz_takbir_female',
+      'namaz_jalsa',
+    };
+    final info = waqtInfo(Waqt.fajr);
+    final jalsa = stepsFor(
+      info,
+      info.parts[1],
+    ).firstWhere((s) => s.id == 'namaz_jalsa');
+    await tester.pumpWidget(
+      DailyIslamApp(
+        home: Scaffold(
+          body: SingleChildScrollView(child: StepCard(step: jalsa)),
+        ),
+      ),
+    );
+    // Rising takbir, রাব্বিগফিরলী, takbir into the second sijda.
+    expect(find.byKey(const Key('play-namaz_takbir')), findsNWidgets(2));
+    expect(find.byKey(const Key('play-namaz_takbir_female')), findsNWidgets(2));
+    expect(find.byKey(const Key('play-namaz_jalsa')), findsOneWidget);
+    expect(find.text('পুরুষ'), findsNWidgets(3));
+    expect(opacityOf(tester, 'namaz_jalsa'), 1);
+    expect(opacityOf(tester, 'namaz_jalsa_female'), lessThan(1));
+  });
+
   test('repeated steps reuse one audio id', () {
     final info = waqtInfo(Waqt.dhuhr);
     final steps = stepsFor(info, info.parts[1]);

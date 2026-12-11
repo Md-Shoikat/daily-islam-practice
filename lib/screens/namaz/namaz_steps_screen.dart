@@ -418,7 +418,9 @@ class StepCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              AudioPlayButton(id: step.id),
+              // Lines carry their own buttons; a step without lines (niyyat,
+              // surah) keeps one here.
+              if (step.recitations.isEmpty) AudioPlayButton(id: step.id),
             ],
           ),
           const SizedBox(height: 10),
@@ -457,7 +459,7 @@ class StepCard extends StatelessWidget {
           if (counter != null) ...[const SizedBox(height: 14), counter!],
           for (final r in step.recitations) ...[
             const SizedBox(height: 14),
-            RecitationView(recitation: r),
+            RecitationView(recitation: r, audioId: r.audioId ?? step.id),
           ],
           if (step.note != null) ...[
             const SizedBox(height: 14),
