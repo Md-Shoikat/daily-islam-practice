@@ -90,7 +90,8 @@ class NamazScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppTheme.sectionGap),
                 _TodaySummary(read: read),
-                if (!repo.isRead(yesterday, Waqt.isha) &&
+                if (repo.hasAnyRecord &&
+                    !repo.isRead(yesterday, Waqt.isha) &&
                     nowLocal.isAfter(times.fajr) &&
                     !qaza.wasAdded(yesterday, Waqt.isha)) ...[
                   const SizedBox(height: 10),

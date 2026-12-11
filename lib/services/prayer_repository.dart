@@ -52,6 +52,10 @@ class PrayerRepository {
 
   int countOn(DateTime day) => readOn(day).length;
 
+  /// Whether any prayer has been ticked on any day (days with nothing read
+  /// are not stored). Used to hide the missed-Isha banner on a fresh install.
+  bool get hasAnyRecord => _box.isNotEmpty;
+
   Future<void> setRead(DateTime day, Waqt waqt, bool read) {
     final set = readOn(day);
     read ? set.add(waqt) : set.remove(waqt);

@@ -58,7 +58,9 @@ internet, no login, no analytics.
 - Daily tracker: a waqt not ticked after its end time shows "কাযা তালিকায়
   যোগ করুন" (adds 1 owed, once per waqt and day; then "কাযা তালিকায় আছে").
   Isha ends at the next day's Fajr, so after today's Fajr an unticked
-  Isha of yesterday shows a banner on today's screen ("পড়েছিলাম" ticks it,
+  Isha of yesterday shows a banner on today's screen, but only once
+  something has ever been ticked (`PrayerRepository.hasAnyRecord`), so a
+  fresh install doesn't ask ("পড়েছিলাম" ticks it,
   "কাযা তালিকায় যোগ করুন" adds it). Adding Isha asks "বিতরও কি পড়া
   হয়নি?" (checkbox, off by default) to add one witr too.
   `NamazScreen(clock:)` lets tests set the time.

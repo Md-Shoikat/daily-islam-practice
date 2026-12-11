@@ -190,9 +190,22 @@ void main() {
     );
     expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
 
+    // Fresh install (nothing ever ticked): no banner even after Fajr.
     final after = fajr.add(const Duration(minutes: 5));
     await tester.pumpWidget(
       DailyIslamApp(home: NamazScreen(clock: () => after)),
+    );
+    await tester.pumpAndSettle();
+    expect(PrayerRepository.instance.hasAnyRecord, isFalse);
+    expect(find.byKey(const Key('missed-isha-banner')), findsNothing);
+
+    // Once something has been ticked (any day), the banner shows.
+    await tester.runAsync(
+      () => PrayerRepository.instance.setRead(
+        d.subtract(const Duration(days: 3)),
+        Waqt.fajr,
+        true,
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('missed-isha-banner')), findsOneWidget);
@@ -233,6 +246,8 @@ void main() {
     final prayers = PrayerRepository.instance;
     final q = QazaRepository.instance;
     final noon = tz.TZDateTime(appLocation, d.year, d.month, d.day, 12);
+    // The banner only shows once something has been ticked.
+    await tester.runAsync(() => prayers.setRead(d, Waqt.fajr, true));
     await tester.pumpWidget(
       DailyIslamApp(home: NamazScreen(clock: () => noon)),
     );
