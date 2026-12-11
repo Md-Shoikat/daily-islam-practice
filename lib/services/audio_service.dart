@@ -2,11 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Plays bundled recitation audio: `assets/audio/<id>.mp3`, where `<id>` is a
-/// step id (lib/data/namaz_content.dart) or dua id (lib/data/duas.dart).
+import '../models/voice.dart';
+
+/// Plays bundled recitation audio. `<id>` is a step id
+/// (lib/data/namaz_content.dart) or dua id (lib/data/duas.dart); the male
+/// voice is `assets/audio/<id>.mp3`, the female `assets/audio/<id>_female.mp3`.
+/// The chosen voice is used when its file exists, otherwise the other one.
 ///
-/// Only files that are actually bundled get a play button: [init] reads the
-/// asset manifest once at startup.
+/// [init] reads the asset manifest once at startup to know which files exist.
 class AudioService {
   AudioService._();
 
@@ -14,7 +17,8 @@ class AudioService {
 
   static const String folder = 'assets/audio/';
 
-  static String assetPath(String id) => '$folder$id.mp3';
+  /// Path of a file stem (`<id>` or `<id>_female`).
+  static String assetPath(String file) => '$folder$file.mp3';
 
   Set<String> _available = {};
 
@@ -36,7 +40,8 @@ class AudioService {
     }
   }
 
-  /// Extracts ids from asset paths like `assets/audio/<id>.mp3`.
+  /// Extracts file stems from asset paths like `assets/audio/<id>.mp3` (also
+  /// `<id>_female`).
   @visibleForTesting
   static Set<String> idsFromAssets(Iterable<String> assets) => {
     for (final a in assets)
@@ -46,10 +51,30 @@ class AudioService {
         a.substring(folder.length, a.length - 4),
   };
 
+  /// File stem of the last [toggle] that started playback (for tests).
+  @visibleForTesting
+  String? lastRequestedFile;
+
+  /// Tests: resolve the file but don't touch the audio plugin.
+  @visibleForTesting
+  bool dryRun = false;
+
   @visibleForTesting
   set available(Set<String> ids) => _available = ids;
 
-  bool hasAudio(String id) => _available.contains(id);
+  /// Whether [id] has a file in either voice.
+  bool hasAudio(String id) =>
+      _available.contains(id) || _available.contains('${id}_female');
+
+  /// File stem to play for [id] in [voice]: that voice's file, else the other
+  /// voice's, else null.
+  String? fileFor(String id, Voice voice) {
+    for (final v in [voice, voice.other]) {
+      final file = '$id${v.fileSuffix}';
+      if (_available.contains(file)) return file;
+    }
+    return null;
+  }
 
   AudioPlayer _ensurePlayer() {
     final existing = _player;
@@ -66,18 +91,24 @@ class AudioService {
     return _player = player;
   }
 
-  /// Plays [id], or pauses it if it is already playing.
-  /// Returns false if the file could not be played.
-  Future<bool> toggle(String id) async {
+  /// Plays [id] in [voice] (see [fileFor]), or stops it if it is already
+  /// playing. Returns false if the file could not be played.
+  Future<bool> toggle(String id, {Voice voice = Voice.male}) async {
     if (playingId.value == id) {
       await stop();
       return true;
     }
-    if (!hasAudio(id)) return false;
+    final file = fileFor(id, voice);
+    if (file == null) return false;
+    lastRequestedFile = file;
+    if (dryRun) {
+      playingId.value = id;
+      return true;
+    }
     final player = _ensurePlayer();
     try {
       await player.stop();
-      await player.setAsset(assetPath(id));
+      await player.setAsset(assetPath(file));
       playingId.value = id;
       // play() completes when playback ends, so don't await it.
       player.play().catchError((Object e) {

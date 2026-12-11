@@ -2,7 +2,9 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/cities.dart';
+import '../../models/voice.dart';
 import '../../services/alarm_scheduler.dart';
+import '../../services/audio_service.dart';
 import '../../services/prayer_times_service.dart';
 import '../../services/settings_repository.dart';
 import '../../theme/app_palette.dart';
@@ -10,7 +12,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/alarm_controls.dart';
 import '../../widgets/common.dart';
 
-/// নামাজের সময় সেটিংস: city, calculation method, alarm sound.
+/// সেটিংস (gear on the Namaz tab): recitation voice, city, calculation
+/// method, alarm sound.
 class PrayerSettingsScreen extends StatelessWidget {
   const PrayerSettingsScreen({super.key});
 
@@ -32,7 +35,48 @@ class PrayerSettingsScreen extends StatelessWidget {
                 AppTheme.screenPadTop,
               ),
               children: [
-                const BackHeader(title: 'নামাজের সময় সেটিংস'),
+                const BackHeader(title: 'সেটিংস'),
+                const SizedBox(height: AppTheme.sectionGap),
+                const SectionTitle('অডিও'),
+                const SizedBox(height: 8),
+                _Card(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.record_voice_over, color: p.gold700),
+                        const SizedBox(width: 12),
+                        Text(
+                          'কণ্ঠ',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: p.textPrimary,
+                          ),
+                        ),
+                        const Spacer(),
+                        for (final v in Voice.values) ...[
+                          if (v != Voice.values.first) const SizedBox(width: 8),
+                          ChoiceChip(
+                            key: Key('voice-${v.name}'),
+                            label: Text(v.label),
+                            selected: settings.voice == v,
+                            onSelected: (_) async {
+                              await AudioService.instance.stop();
+                              await settings.setVoice(v);
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'তিলাওয়াতের অডিও এই কণ্ঠে বাজবে। কোনো অংশ এই কণ্ঠে না থাকলে '
+                  'অন্য কণ্ঠে বাজবে।',
+                  style: TextStyle(fontSize: 13, color: p.textMuted),
+                ),
                 const SizedBox(height: AppTheme.sectionGap),
                 const SectionTitle('শহর'),
                 const SizedBox(height: 4),

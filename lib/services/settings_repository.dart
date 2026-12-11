@@ -4,12 +4,14 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import '../data/cities.dart';
 import '../data/namaz_content.dart';
 import '../models/alarm_settings.dart';
+import '../models/voice.dart';
 
 /// App settings in the Hive box `settings`:
 /// - `cityId`: String (default [defaultCityId])
 /// - `alarm.<waqt>`: map from [WaqtAlarm.toMap]
 /// - `alarmSound`: [AlarmSound] name
 /// - `tahajjud`: map from [TahajjudSettings.toMap]
+/// - `voice`: [Voice] name (recitation voice, default পুরুষ)
 class SettingsRepository {
   SettingsRepository._(this._box);
 
@@ -24,6 +26,10 @@ class SettingsRepository {
     }
     return repo;
   }
+
+  /// The repository if [init] has run, else null (widgets that may be
+  /// shown without storage, e.g. in tests).
+  static SettingsRepository? get maybeInstance => _instance;
 
   static Future<SettingsRepository> init() async {
     final box = await Hive.openBox<dynamic>(boxName);
@@ -65,4 +71,8 @@ class SettingsRepository {
 
   Future<void> setTahajjud(TahajjudSettings value) =>
       _box.put('tahajjud', value.toMap());
+
+  Voice get voice => Voice.fromName(_box.get('voice') as String?);
+
+  Future<void> setVoice(Voice voice) => _box.put('voice', voice.name);
 }

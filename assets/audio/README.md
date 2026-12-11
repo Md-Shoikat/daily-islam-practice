@@ -6,12 +6,20 @@ at a time.
 
 ## Naming
 
-`<id>.mp3`, where `<id>` is the item's `id` in the data files:
+Two voices, chosen in সেটিংস (gear on the নামাজ tab) → "কণ্ঠ: পুরুষ / মহিলা":
+
+- male: `<id>.mp3`
+- female: `<id>_female.mp3`
+
+The app plays the chosen voice's file; if that one is missing it plays the
+other voice, and only when both are missing is the button dimmed.
+`<id>` is the item's `id` in the data files:
 
 | What | Where the id is defined | Example file |
 |---|---|---|
 | Prayer steps | `lib/data/namaz_content.dart` → `NamazStep.id` | `namaz_sana.mp3` (সানা) |
 | Duas | `lib/data/duas.dart` → `Dua.id` | `dua_astaghfirullah.mp3` |
+| Other-prayer duas | `lib/data/namaz_content.dart` → `OtherPrayerInfo.duaId` | `dua_istikhara.mp3`, `dua_hajat.mp3` |
 
 Prayer step ids name the text, not the position, so one file covers every
 place that text is read (e.g. `namaz_fatiha` in every rakat):
@@ -35,6 +43,15 @@ place that text is read (e.g. `namaz_fatiha` in every rakat):
 | `namaz_durood` | দরুদে ইবরাহীম |
 | `namaz_dua_masura` | দোয়া মাসুরা |
 | `namaz_salam` | সালাম |
+| `namaz_tasbih_salat` | সালাতুত তাসবীহ (also on its detail screen) |
+| `dua_istikhara` | ইস্তিখারার দোয়া (detail screen and after salam) |
+| `dua_hajat` | সালাতুল হাজতের দোয়া (detail screen and after salam) |
+
+Dua tab ids: `dua_subhanallah`, `dua_alhamdulillah`, `dua_allahu_akbar`,
+`dua_la_ilaha_illallah`, `dua_astaghfirullah`, `dua_rabbighfirli`.
+
+`namaz_niyyat` and `namaz_surah` have no fixed recitation (the niyyat is in
+the heart; the surah is the reader's choice), so they have no files.
 
 - Lower case, exactly the id, `.mp3` extension. No sub-folders.
 - After adding files, rebuild the app (assets are bundled at build time).

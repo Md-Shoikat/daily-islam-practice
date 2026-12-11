@@ -74,10 +74,15 @@ internet, no login, no analytics.
 - Dua Arabic must pass `validateArabic` (a test checks this).
 
 ### Audio
-- `assets/audio/<id>.mp3`, id = `NamazStep.id` or `Dua.id` (naming in
-  `assets/audio/README.md`). `AudioService.init()` reads the asset manifest at
-  startup; `AudioPlayButton(id:)` is always shown (step cards, dua detail); when the
-  file is missing it is dimmed and a tap shows the SnackBar "এই অংশের অডিও
+- Two voices: male `assets/audio/<id>.mp3`, female
+  `assets/audio/<id>_female.mp3`; id = `NamazStep.id`, `Dua.id` or
+  `OtherPrayerInfo.duaId` (naming in `assets/audio/README.md`). Setting
+  "কণ্ঠ: পুরুষ / মহিলা" (`Voice`, settings key `voice`, default পুরুষ) is in
+  `PrayerSettingsScreen` (gear on the Namaz tab, titled "সেটিংস").
+  `AudioService.fileFor(id, voice)` picks that voice's file, else the other
+  voice's; `hasAudio` is true if either exists. `AudioService.init()` reads the asset manifest at
+  startup; `AudioPlayButton(id:)` is always shown (step cards, dua detail); when
+  neither voice's file exists it is dimmed and a tap shows the SnackBar "এই অংশের অডিও
   শীঘ্রই আসছে". It stops its audio when disposed. One shared `just_audio` player, created on
   first play. Widget tests can set `AudioService.instance.available`.
 
@@ -90,7 +95,8 @@ internet, no login, no analytics.
   Isha → next Fajr. Alarm modes: at start / start + 10 min / end − 20 min.
 - Box `settings` (`SettingsRepository`): `cityId`, `alarm.<waqt>`
   ({enabled, mode}), `alarmSound`, `tahajjud` ({rakats, alarmEnabled,
-  minutesBeforeFajr}; default 8 rakats, alarm off, 60 min).
+  minutesBeforeFajr}; default 8 rakats, alarm off, 60 min), `voice`
+  (`Voice` name; default `male`).
 - `AlarmScheduler.rescheduleAll()` cancels all and schedules the next 7 days
   (`planAlarms`) plus Tahajjud alarms (`planTahajjud`, ids from
   `tahajjudIdBase` 1000, 'ফজরের X আগে'; choices `tahajjudAlarmOffsets`).

@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/voice.dart';
 import '../services/audio_service.dart';
+import '../services/settings_repository.dart';
 import '../theme/app_palette.dart';
 import 'common.dart';
 
-/// 44px round play/pause button for `assets/audio/<id>.mp3`.
-/// Always shown. When that file is not bundled it is dimmed and a tap shows
+/// 44px round play/pause button for `<id>`: plays `<id>_female.mp3` or
+/// `<id>.mp3` by the chosen voice, falling back to the other voice.
+/// Always shown. When neither file is bundled it is dimmed and a tap shows
 /// "এই অংশের অডিও শীঘ্রই আসছে". Stops its own audio when removed (e.g. the
 /// user leaves the screen).
 class AudioPlayButton extends StatefulWidget {
@@ -28,7 +31,8 @@ class _AudioPlayButtonState extends State<AudioPlayButton> {
 
   Future<void> _toggle() async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await _audio.toggle(widget.id);
+    final voice = SettingsRepository.maybeInstance?.voice ?? Voice.male;
+    final ok = await _audio.toggle(widget.id, voice: voice);
     if (!ok) {
       messenger.showSnackBar(
         const SnackBar(content: Text('অডিও চালানো যায়নি')),

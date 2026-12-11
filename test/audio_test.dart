@@ -4,6 +4,10 @@ import 'package:daily_islam_practice/main.dart';
 import 'package:daily_islam_practice/screens/dua/dua_detail_screen.dart';
 import 'package:daily_islam_practice/screens/namaz/namaz_steps_screen.dart';
 import 'package:daily_islam_practice/services/audio_service.dart';
+import 'package:daily_islam_practice/services/settings_repository.dart';
+import 'package:daily_islam_practice/models/voice.dart';
+import 'package:daily_islam_practice/screens/namaz/namaz_screen.dart';
+import 'package:daily_islam_practice/widgets/audio_play_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +32,74 @@ void main() {
   test('init reads the real bundle without crashing', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await AudioService.instance.init();
-    // The repo ships no mp3 files yet.
-    expect(AudioService.instance.hasAudio('namaz_niyyat'), isFalse);
+    final audio = AudioService.instance;
+    // Both voices are bundled for e.g. Fatiha; niyyat has no recitation.
+    expect(audio.fileFor('namaz_fatiha', Voice.male), 'namaz_fatiha');
+    expect(audio.fileFor('namaz_fatiha', Voice.female), 'namaz_fatiha_female');
+    expect(audio.hasAudio('namaz_niyyat'), isFalse);
+  });
+
+  test('voice: chosen file, else the other voice, else none', () {
+    final audio = AudioService.instance;
+    audio.available = {'a', 'b_female', 'c', 'c_female'};
+    expect(audio.fileFor('c', Voice.male), 'c');
+    expect(audio.fileFor('c', Voice.female), 'c_female');
+    expect(audio.fileFor('a', Voice.female), 'a');
+    expect(audio.fileFor('b', Voice.male), 'b_female');
+    expect(audio.fileFor('d', Voice.male), isNull);
+    expect(audio.hasAudio('b'), isTrue);
+    expect(audio.hasAudio('d'), isFalse);
+    expect(AudioService.idsFromAssets(['assets/audio/x_female.mp3']), {
+      'x_female',
+    });
+  });
+
+  test('voice setting: default পুরুষ, saved', () async {
+    await setUpRepo();
+    final s = SettingsRepository.instance;
+    expect(s.voice, Voice.male);
+    await s.setVoice(Voice.female);
+    expect(s.voice, Voice.female);
+  });
+
+  testWidgets('settings: pick মহিলা; play uses the female file', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 2.5;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(setUpRepo);
+    AudioService.instance.available = {'namaz_sana', 'namaz_sana_female'};
+    // No audio plugin in tests: only resolve which file would play.
+    AudioService.instance.dryRun = true;
+    addTearDown(() => AudioService.instance.dryRun = false);
+    await tester.pumpWidget(const DailyIslamApp(home: NamazScreen()));
+    await tester.tap(find.byKey(const Key('prayer-settings')));
+    await tester.pumpAndSettle();
+    expect(find.text('কণ্ঠ'), findsOneWidget);
+    expect(find.byKey(const Key('city-dhaka')), findsOneWidget);
+    expect(
+      tester.widget<ChoiceChip>(find.byKey(const Key('voice-male'))).selected,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const Key('voice-female')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    expect(SettingsRepository.instance.voice, Voice.female);
+
+    // Fresh tree (the settings route would otherwise stay on top).
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      DailyIslamApp(
+        home: Scaffold(
+          body: Center(child: AudioPlayButton(id: 'namaz_sana')),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('play-namaz_sana')));
+    await tester.pump();
+    expect(AudioService.instance.lastRequestedFile, 'namaz_sana_female');
+    await AudioService.instance.stop();
   });
 
   double opacityOf(WidgetTester tester, String id) {
