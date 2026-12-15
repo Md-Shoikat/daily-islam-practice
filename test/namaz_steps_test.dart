@@ -163,11 +163,26 @@ void main() {
     expect(takbirs('দ্বিতীয় সিজদা'), ['ওঠার সময়']);
     expect(step('দ্বিতীয় সিজদা').recitations.last.label, 'ওঠার সময়');
 
-    // Every takbir line uses namaz_takbir; other lines use the step id.
+    final transitionTakbirs = [
+      ruku.first,
+      rising.last,
+      jalsa.first,
+      jalsa.last,
+      step('দ্বিতীয় সিজদা').recitations.last,
+    ];
+    for (final takbir in transitionTakbirs) {
+      expect(takbir.arabic, 'اللّٰهُ أَكْبَرُ');
+      expect(takbir.pronunciation, 'আল্লাহু আকবার।');
+      expect(takbir.meaning, 'আল্লাহ সবচেয়ে মহান।');
+      expect(takbir.audioId, 'namaz_takbir');
+    }
+
+    // Takbir recitations declare their shared audio id; other lines fall
+    // back to the step id.
     for (final s in steps) {
       for (final r in s.recitations) {
         if (r.arabic == 'اللّٰهُ أَكْبَرُ') {
-          expect(r.audioId ?? s.id, 'namaz_takbir', reason: s.title);
+          expect(r.audioId, 'namaz_takbir', reason: s.title);
         } else {
           expect(r.audioId, isNull, reason: s.title);
         }

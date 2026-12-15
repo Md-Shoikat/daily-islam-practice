@@ -235,6 +235,7 @@ const Recitation _takbir = Recitation(
   arabic: _takbirArabic,
   pronunciation: _takbirPronunciation,
   meaning: _takbirMeaning,
+  audioId: 'namaz_takbir',
 );
 
 /// Takbir lines between postures, shown in the step they belong to. They
